@@ -1,4 +1,4 @@
-const CACHE = 'pebble-Pebble-Automaton-1.0.0-2026-11-27';
+const CACHE = 'pebble-Pebble-Automaton-1.0.0-2026-11-28';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'links.txt', 'library/index.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -9,7 +9,6 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-/* Сначала сеть, чтобы новая версия приходила сразу; без сети отдаётся сохранённая копия. */
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;

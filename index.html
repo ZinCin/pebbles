@@ -87,6 +87,7 @@ hr.divider { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width:
 *::-webkit-scrollbar-thumb { background: var(--line); border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
 *::-webkit-scrollbar-thumb:hover { background: var(--muted); background-clip: padding-box; }
 [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 html, body { margin: 0; padding: 0; height: 100%; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 @supports (height: 100dvh) { html, body { height: 100dvh; } }
 body { background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.45; overflow: hidden; }
@@ -109,6 +110,8 @@ kbd + kbd.ar, kbd.ar + kbd.ar { margin-left: 2px; }
 .btn { border: 0; background: var(--fill); border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; line-height: 1.2; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color var(--a-ui) ease, color var(--a-ui) ease; }
 .btn:hover:not(:disabled) { background: var(--fill2); }
 .btn:disabled { opacity: 0.45; cursor: default; }
+.btn.hot { background: var(--accent); color: var(--accent-ink); }
+.btn.hot:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
 .btn.on { background: var(--tint); color: var(--accent); }
@@ -692,6 +695,7 @@ body.mobile .row { flex-wrap: wrap; }
       <div class="field-row"><span data-i="fpsLabel"></span><span class="rng"><input type="range" id="fpsRng" min="0" max="16" step="1" aria-label="FPS"><b id="fpsVal"></b></span></div>
       <div class="field-row"><span data-i="stoneSizeL"></span><span class="seg" id="stSeg"><button class="btn small" data-st="0.78" data-i="stS"></button><button class="btn small" data-st="1" data-i="stM"></button><button class="btn small" data-st="1.3" data-i="stL"></button></span></div>
       <div class="field-row"><span data-i="stoneAlphaL"></span><span class="rng"><input type="range" id="stAlpha" min="0" max="100" step="5" aria-label="opacity"><b id="stAlphaV"></b></span></div>
+      <div class="field-row"><span data-i="autoSaveL"></span><span class="rng"><input type="range" id="asRng" min="0" max="6" step="1" aria-label="autosave"><b id="asVal"></b></span></div>
       <div class="field-row"><span data-i="mobileLabel"></span><span class="seg"><button class="btn small" id="mbAuto" data-i="mobAuto"></button><button class="btn small" id="mbOn" data-i="mobOn"></button><button class="btn small" id="mbOff" data-i="mobOff"></button></span></div>
       <div id="aboutLine"><span id="aboutVer"></span><a href="licenses/Nunito-OFL.txt" target="_blank" rel="noopener" data-i="licenses"></a></div>
       <div class="sec"><button class="btn" id="btnReport"><span class="ic" data-ic="copy"></span><span data-i="reportBtn"></span></button></div>
@@ -716,6 +720,7 @@ body.mobile .row { flex-wrap: wrap; }
       <label class="chk"><input type="checkbox" id="optMini"><span data-i="optMini"></span></label>
       <label class="chk"><input type="checkbox" id="optRuler"><span data-i="optRuler"></span></label>
       <label class="chk"><input type="checkbox" id="optHilite"><span data-i="optHilite"></span></label>
+      <div class="field-row"><span data-i="numFromL"></span><span class="rng"><input type="range" id="nfRng" min="1" max="10" step="1" aria-label="number"><b id="nfVal"></b></span></div>
       <div class="field-row"><span data-i="dispNumLabel"></span><span class="seg"><button class="btn small" id="dnNone" data-i="dnNone"></button><button class="btn small" id="dnCorner" data-i="dnCorner"></button><button class="btn small" id="dnCenter" data-i="dnCenter"></button></span></div>
       <div class="field-row"><span data-i="dispAlphaL"></span><span class="rng"><input type="range" id="dnAlpha" min="0" max="100" step="5" aria-label="opacity"><b id="dnAlphaV"></b></span></div>
       <label class="chk"><input type="checkbox" id="optFill"><span data-i="dispFill"></span></label>
@@ -788,6 +793,7 @@ body.mobile .row { flex-wrap: wrap; }
     <h3 id="exportTitle"></h3>
     <div class="seg"><button class="btn small" id="fmtCjk" data-i="formatCjk"></button><button class="btn small" id="fmtLatin" data-i="formatLatin"></button></div>
     <label class="chk" id="expDescRow"><input type="checkbox" id="expNoDesc"><span data-i="expNoDesc"></span></label>
+    <label class="chk" id="expSeedRow" hidden><input type="checkbox" id="expSeed" checked><span data-i="expSeed"></span></label>
     <label class="chk" id="expAnchorRow" hidden><input type="checkbox" id="expAnchor"><span data-i="expAnchor"></span></label>
     <textarea id="exportText" readonly spellcheck="false"></textarea>
     <div class="note" id="exportInfo"></div>
@@ -1440,15 +1446,15 @@ class ByteWriter {
   done() { return this.buf.subarray(0, this.n); }
 }
 
-function packWorld(data, name, desc, view) {
+function packWorld(data, name, desc, view, seed) {
   const ch = data.chunks.slice().sort((p, q) => p.cy - q.cy || p.cx - q.cx);
   const w = new ByteWriter(ch.length * 1100 + 4096), enc = new TextEncoder();
   let nbig = 0;
   for (const c of ch) if (c.bg && c.bg.size) nbig += c.bg.size;
-  w.byte(nbig ? 4 : view ? 3 : desc ? 2 : 1);
+  w.byte(seed ? 5 : nbig ? 4 : view ? 3 : desc ? 2 : 1);
   const nb = enc.encode(name || ''); w.varint(nb.length); w.bytes(nb);
-  if (desc || view || nbig) { const db = enc.encode((desc || '').slice(0, 30000)); w.varint(db.length); w.bytes(db); }
-  if (nbig) w.byte(view ? 1 : 0);
+  if (desc || view || nbig || seed) { const db = enc.encode((desc || '').slice(0, 30000)); w.varint(db.length); w.bytes(db); }
+  if (nbig || seed) w.byte(view ? 1 : 0);
   if (view) { w.varint(zz(Math.round(view.x * 1000))); w.varint(zz(Math.round(view.y * 1000))); w.varint(Math.max(1, Math.round(view.z * 1e6))); }
   w.varint(data.tick || 0);
   w.varint(ch.length);
@@ -1456,7 +1462,7 @@ function packWorld(data, name, desc, view) {
   for (const c of ch) { w.varint(zz(c.cx - px)); w.varint(zz(c.cy - py)); px = c.cx; py = c.cy; }
   for (const c of ch) { w.need(1024); for (let i = 0; i < 1024; i++) w.buf[w.n++] = c.type[i] | (c.dir[i] << 4); }
   for (const c of ch) { w.need(1024 * 10); for (let i = 0; i < 1024; i++) w.varint(c.st[i] < Infinity ? c.st[i] : 0); }
-  if (nbig) {
+  if (nbig || seed) {
     w.varint(nbig);
     ch.forEach((c, ci) => {
       if (!c.bg) return;
@@ -1468,6 +1474,7 @@ function packWorld(data, name, desc, view) {
       }
     });
   }
+  if (seed) w.varint(data.rng >>> 0);
   return w.done();
 }
 
@@ -1476,14 +1483,14 @@ function unpackWorld(u) {
   const get = () => { if (p >= u.length) throw new Error('обрыв данных'); return u[p++]; };
   const getVar = () => { let v = 0, m = 1, b; do { b = get(); v += (b & 127) * m; m *= 128; } while (b & 128); return v; };
   const ver = get();
-  if (ver < 1 || ver > 4) throw new Error('неизвестная версия формата');
+  if (ver < 1 || ver > 5) throw new Error('неизвестная версия формата');
   const nl = getVar();
   const name = new TextDecoder().decode(u.subarray(p, p + nl)); p += nl;
   let desc = '';
   if (ver >= 2) { const dl = getVar(); if (dl > 40000) throw new Error('неверное описание'); desc = new TextDecoder().decode(u.subarray(p, p + dl)); p += dl; }
   let view = null;
   let hasView = ver === 3;
-  if (ver === 4) hasView = get() === 1;
+  if (ver >= 4) hasView = get() === 1;
   if (hasView) { const vx = unzz(getVar()) / 1000, vy = unzz(getVar()) / 1000, vz = getVar() / 1e6; view = { x: vx, y: vy, z: vz }; }
   const tick = getVar();
   const n = getVar();
@@ -1499,7 +1506,8 @@ function unpackWorld(u) {
     c.type[i] = t; c.dir[i] = d;
   }
   for (const c of ch) for (let i = 0; i < 1024; i++) c.st[i] = getVar();
-  if (ver === 4) {
+  let rng;
+  if (ver >= 4) {
     const nb2 = getVar();
     for (let k = 0; k < nb2; k++) {
       const ci = getVar(), i = getVar(), n = getVar();
@@ -1512,7 +1520,8 @@ function unpackWorld(u) {
       else c.st[i] = Number(b);
     }
   }
-  return { name, desc, view, data: { chunks: ch, tick } };
+  if (ver === 5) rng = getVar();
+  return { name, desc, view, data: rng === undefined ? { chunks: ch, tick } : { chunks: ch, tick, rng } };
 }
 
 async function pipe(bytes, stream) {
@@ -1600,7 +1609,8 @@ async function seal(raw, bundle, latin) {
   if (latin === 'bin') return all;
   return latin ? toLatin(all) : toText(all);
 }
-const exportWorld = (data, name, latin, desc, view) => seal(packWorld(data, name, desc, view), false, latin);
+const exportWorld = (data, name, latin, desc, view, seed) => seal(packWorld(data, name, desc, view, seed), false, latin);
+function hasRand(data) { for (const c of data.chunks) for (let i = 0; i < c.type.length; i++) if (c.type[i] === 9) return true; return false; }
 
 async function exportBundle(items, latin) {
   const parts = items.map(it => packWorld(it.data, it.name, it.desc));
@@ -2334,7 +2344,7 @@ const Store = {
           const db = req.result;
           for (const n of DB_STORES) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' });
         };
-        req.onsuccess = () => { this.db = req.result; this.persistent = true; this.migrateLegacy().catch(() => {}).then(() => resolve(true)); };
+        req.onsuccess = () => { this.db = req.result; this.persistent = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(g => { this.durable = g; }).catch(() => { }); } catch (e) { } this.migrateLegacy().catch(() => {}).then(() => resolve(true)); };
         req.onerror = () => resolve(false);
         req.onblocked = () => resolve(false);
       } catch (e) { resolve(false); }
@@ -2563,19 +2573,20 @@ const between = (lo, hi) => v => typeof v === 'number' && v >= lo && v <= hi;
 const isHex = v => /^#[0-9a-f]{6}$/i.test(v);
 const INFO_KEYS = ['xy', 'tick', 'tps', 'fps', 'zoom', 'cells'];
 
+const REDUCE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ANIM_ZERO = ['pan', 'zoom'];
 const Cfg = {
   lang: 'ru', theme: 'auto', pal: 'default', custom: { bg: '#f4f5f6', ink: '#1b2127', accent: '#2563eb' },
   bgStyle: 'checker', hideInfo: true, hideHints: false, hideTips: false, altMode: false, minimap: false, hilite: false, ruler: false, bgChunks: false,
-  dispNum: 'center', dispFill: false, scale: 1, mobile: 'auto', fps: 0, stoneSize: 1, stoneAlpha: 1, dispAlpha: 1,
+  dispNum: 'center', dispFill: false, scale: 1, mobile: 'auto', numFrom: 6, autoSave: 'auto', fps: 0, stoneSize: 1, stoneAlpha: 1, dispAlpha: 1,
   tbPos: 'l', hudPos: 'br', hintsPos: 'bl', info: { xy: true, tick: true, tps: true, fps: true, zoom: true, cells: false },
   cols: 3, view: 'cards', listInfo: { preview: true, cells: true, date: true, desc: true, tags: true },
-  radial: null, keys: {}, anim: { dlg: 100, ui: 100, sw: 100, toast: 100, wheel: 100, seg: 100, pan: 0, zoom: 0 },
+  radial: null, keys: {}, anim: REDUCE ? { dlg: 0, ui: 0, sw: 0, toast: 0, wheel: 0, seg: 0, pan: 0, zoom: 0 } : { dlg: 100, ui: 100, sw: 100, toast: 100, wheel: 100, seg: 100, pan: 0, zoom: 0 },
   CHECK: {
     theme: oneOf('auto', 'light', 'dark'), pal: v => PAL_ORDER.includes(v), bgStyle: oneOf('grid', 'checker', 'dots', 'cross', 'none'),
     hideInfo: v => typeof v === 'boolean', hideHints: v => typeof v === 'boolean', hideTips: v => typeof v === 'boolean', altMode: v => typeof v === 'boolean',
     minimap: v => typeof v === 'boolean', hilite: v => typeof v === 'boolean', ruler: v => typeof v === 'boolean', bgChunks: v => typeof v === 'boolean', dispFill: v => typeof v === 'boolean',
-    dispNum: oneOf('none', 'corner', 'center'), scale: between(0.8, 1.5), mobile: oneOf('auto', 'on', 'off'), fps: v => FPS_STEPS.includes(v),
+    dispNum: oneOf('none', 'corner', 'center'), scale: between(0.8, 1.5), mobile: oneOf('auto', 'on', 'off'), numFrom: v => Number.isInteger(v) && v >= 1 && v <= 10, autoSave: oneOf('auto', 'off', '3', '10', '30', '60', '300'), fps: v => FPS_STEPS.includes(v),
     stoneSize: oneOf(0.78, 1, 1.3), stoneAlpha: between(0, 1), dispAlpha: between(0, 1), tbPos: oneOf('l', 'r', 't', 'b', 'bl', 'br', 'tl', 'tr'), hudPos: oneOf('tl', 'tr', 'bl', 'br'),
     hintsPos: oneOf('tl', 'tr', 'bl', 'br'), cols: between(2, 5), view: oneOf('cards', 'list', 'tiles'),
   },
@@ -2889,6 +2900,13 @@ STR.be = {
   radPress: 'Націсніце клавішу або кнопку мышы',
   expNoDesc: 'Не ўключаць апісанне',
   expAnchor: 'Дадаць бягучае месца і маштаб',
+  expSeed: 'Захаваць зерне выпадковасці',
+  numFromL: 'Лік у камені з',
+  unitM: 'хв',
+  unitS: 'с',
+  saveOff: 'Выкл',
+  saveAuto: 'Аўта',
+  autoSaveL: 'Аўтазахаванне',
   tabAnim: 'Анімацыі',
   hideTips: 'Схаваць падказкі пры навядзенні',
   animReset: 'Скінуць да стандартных',
@@ -3362,6 +3380,13 @@ STR.de = {
   radPress: 'Drücke eine Taste oder Maustaste',
   expNoDesc: 'Beschreibung weglassen',
   expAnchor: 'Aktuelle Position und Zoom einbeziehen',
+  expSeed: 'Zufallsstartwert beibehalten',
+  numFromL: 'Zahl ab',
+  unitM: 'Min',
+  unitS: 's',
+  saveOff: 'Aus',
+  saveAuto: 'Auto',
+  autoSaveL: 'Autospeichern',
   tabAnim: 'Animationen',
   hideTips: 'Hover-Tooltips ausblenden',
   animReset: 'Auf Standard zurücksetzen',
@@ -3856,6 +3881,13 @@ STR.en = {
   radPress: 'Press a key or a mouse button',
   expNoDesc: 'Leave out the description',
   expAnchor: 'Include current position and zoom',
+  expSeed: 'Keep the random seed',
+  numFromL: 'Show a number from',
+  unitM: 'min',
+  unitS: 's',
+  saveOff: 'Off',
+  saveAuto: 'Auto',
+  autoSaveL: 'Autosave',
   tabAnim: 'Animations',
   hideTips: 'Hide hover tooltips',
   animReset: 'Reset to defaults',
@@ -4329,6 +4361,13 @@ STR.es = {
   radPress: 'Pulsa una tecla o un botón del ratón',
   expNoDesc: 'Omitir la descripción',
   expAnchor: 'Incluir la posición y el zoom actuales',
+  expSeed: 'Conservar la semilla aleatoria',
+  numFromL: 'Mostrar número desde',
+  unitM: 'min',
+  unitS: 's',
+  saveOff: 'No',
+  saveAuto: 'Auto',
+  autoSaveL: 'Autoguardado',
   tabAnim: 'Animaciones',
   hideTips: 'Ocultar globos de ayuda',
   animReset: 'Restablecer valores',
@@ -4802,6 +4841,13 @@ STR.fr = {
   radPress: 'Appuyez sur une touche ou un bouton de la souris',
   expNoDesc: 'Omettre la description',
   expAnchor: 'Inclure la position et le zoom actuels',
+  expSeed: 'Conserver la graine aléatoire',
+  numFromL: 'Nombre affiché dès',
+  unitM: 'min',
+  unitS: 's',
+  saveOff: 'Non',
+  saveAuto: 'Auto',
+  autoSaveL: 'Sauvegarde auto',
   tabAnim: 'Animations',
   hideTips: 'Masquer les infobulles',
   animReset: 'Rétablir les valeurs par défaut',
@@ -5275,6 +5321,13 @@ STR.ja = {
   radPress: 'キーまたはマウスボタンを押してください',
   expNoDesc: '説明を含めない',
   expAnchor: '現在の位置と拡大率を含める',
+  expSeed: '乱数の種を保存する',
+  numFromL: '数字を表示する個数',
+  unitM: '分',
+  unitS: '秒',
+  saveOff: 'オフ',
+  saveAuto: '自動',
+  autoSaveL: '自動保存',
   tabAnim: 'アニメーション',
   hideTips: 'ホバーのヒントを隠す',
   animReset: '初期値に戻す',
@@ -5769,6 +5822,13 @@ STR.ru = {
   radPress: 'Нажмите клавишу или кнопку мыши',
   expNoDesc: 'Не включать описание',
   expAnchor: 'Включить текущее место и масштаб',
+  expSeed: 'Сохранить зерно случайности',
+  numFromL: 'Число в камне с',
+  unitM: 'мин',
+  unitS: 'с',
+  saveOff: 'Выкл',
+  saveAuto: 'Авто',
+  autoSaveL: 'Автосохранение',
   tabAnim: 'Анимации',
   hideTips: 'Скрыть всплывающие подсказки',
   animReset: 'Сбросить по умолчанию',
@@ -6242,6 +6302,13 @@ STR.uk = {
   radPress: 'Натисніть клавішу або кнопку миші',
   expNoDesc: 'Не включати опис',
   expAnchor: 'Додати поточне місце й масштаб',
+  expSeed: 'Зберегти зерно випадковості',
+  numFromL: 'Число в камені з',
+  unitM: 'хв',
+  unitS: 'с',
+  saveOff: 'Вимк',
+  saveAuto: 'Авто',
+  autoSaveL: 'Автозбереження',
   tabAnim: 'Анімації',
   hideTips: 'Сховати спливаючі підказки',
   animReset: 'Скинути до стандартних',
@@ -6715,6 +6782,13 @@ STR.zh = {
   radPress: '请按下一个键或鼠标按键',
   expNoDesc: '不含描述',
   expAnchor: '包含当前位置和缩放',
+  expSeed: '保留随机种子',
+  numFromL: '从此数量显示数字',
+  unitM: '分钟',
+  unitS: '秒',
+  saveOff: '关闭',
+  saveAuto: '自动',
+  autoSaveL: '自动保存',
   tabAnim: '动画',
   hideTips: '隐藏悬停提示',
   animReset: '恢复默认',
@@ -7026,8 +7100,10 @@ const Look = {
 const ROT = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
 function fmtBig(b) {
-  const d = b.toString(), e = d.length - 1;
-  return d[0] + '.' + d.slice(1, 3) + 'e' + e;
+  const h = b.toString(16);
+  if (h.length <= 2500) { const d = b.toString(); return d[0] + '.' + d.slice(1, 3) + 'e' + (d.length - 1); }
+  const lg = Math.log10(parseInt(h.slice(0, 13), 16)) + (h.length - 13) * 1.2041199826559248, e = Math.floor(lg);
+  return (Math.floor(Math.pow(10, lg - e) * 100) / 100).toFixed(2) + 'e' + e;
 }
 function fmtN(n) {
   if (typeof n === 'bigint') return n <= 999999999999999n ? fmtN(Number(n)) : fmtBig(n);
@@ -7095,10 +7171,17 @@ const SPOS = [
   [[.70, .14], [.86, .14], [.70, .30], [.86, .30]],
   [[.68, .12], [.88, .12], [.68, .32], [.88, .32], [.78, .22]],
 ];
+(function () {
+  for (let n = 6; n <= 9; n++) {
+    const cols = n === 6 ? 3 : n === 9 ? 3 : 4, rows = Math.ceil(n / cols), P = [];
+    for (let j = 0; j < n; j++) P.push([0.66 + (j % cols) * (0.24 / (cols - 1)), 0.12 + Math.floor(j / cols) * (rows > 1 ? 0.22 / (rows - 1) : 0)]);
+    SPOS[n] = P;
+  }
+})();
 function addStones(path, texts, s, sx, sy, z) {
   if (s <= 0) return;
-  if (s <= 5) {
-    const r = z * (s === 5 ? 0.058 : 0.07) * Cfg.stoneSize, P = SPOS[s];
+  if (s < Cfg.numFrom) {
+    const r = z * (s >= 6 ? 0.042 : s === 5 ? 0.058 : 0.07) * Cfg.stoneSize, P = SPOS[s];
     const k = Cfg.stoneSize;
     for (let j = 0; j < P.length; j++) { const cx = sx + (0.78 + (P[j][0] - 0.78) * k) * z, cy = sy + (0.21 + (P[j][1] - 0.21) * k) * z; path.moveTo(cx + r, cy); path.arc(cx, cy, r, 0, 6.2832); }
   } else {
@@ -7878,13 +7961,19 @@ function onModeChange() {
   }
   need();
 }
+let tipV = null, tipS = '';
 function updateCellTip() {
   const t = $('ctip'), m = E.mouse, now = performance.now();
   let show = false;
   if (m.inside && !drag && !E.selHold && now - m.t > 350 && !anyDialog()) {
     const n = E.world.typeAt(m.cx, m.cy) === 11 ? 0 : E.world.valAt(m.cx, m.cy);
     if (n >= 10000) {
-      const str = S().stonesN(n.toLocaleString(langInfo().tag));
+      let num;
+      if (typeof n === 'bigint') {
+        if (tipV !== n) { tipV = n; const d = n.toString(); tipS = d.length > 90 ? d.slice(0, 60) + '… (' + fmtN(n) + ')' : n.toLocaleString(langInfo().tag); }
+        num = tipS;
+      } else num = n.toLocaleString(langInfo().tag);
+      const str = S().stonesN(num);
       if (t.textContent !== str) t.textContent = str;
       t.classList.toggle('big', typeof n === 'bigint');
       t.style.left = Math.min(innerWidth - 150, m.px + 14) + 'px'; t.style.top = (m.py + 18) + 'px'; show = true;
@@ -7933,7 +8022,7 @@ function strokeApply(x, y) {
 function startStroke(kind, delta) {
   const m = E.mouse;
   beginEdit();
-  drag = { kind, delta, seen: new Set(), lc: [m.cx, m.cy] };
+  drag = { kind, delta, seen: new Set(), lc: [m.cx, m.cy], t0: performance.now() };
   strokeApply(m.cx, m.cy);
 }
 function inSel(x, y) { const r = E.sel; return r && x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1; }
@@ -7945,12 +8034,30 @@ function dropMove(cx, cy) {
 }
 const shiftOf = e => e.shiftKey || (Cfg.altMode && e.altKey);
 const altRemove = e => e.altKey && !Cfg.altMode;
+let pend = null;
+function flushPend() {
+  if (!pend) return;
+  clearTimeout(pend.timer);
+  const ev = pend.ev; pend = null; ev.replay = true; onDown(ev);
+}
+function dropPend() { if (pend) { clearTimeout(pend.timer); pend = null; } }
 function onDown(e) {
   E.pt = null;
   cv.focus(); updateMouse(e);
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  cv.setPointerCapture(e.pointerId);
-  if (e.pointerType === 'touch' && ptrs.size === 2) { cancelDrag(); drag = { kind: 'pinch' }; initPinch(); return; }
+  if (!e.replay) cv.setPointerCapture(e.pointerId);
+  if (e.pointerType === 'touch' && ptrs.size === 2) {
+    dropPend();
+    const recent = drag && drag.lc && performance.now() - drag.t0 < 450;
+    cancelDrag();
+    if (recent && E.undo.length) undo();
+    drag = { kind: 'pinch' }; initPinch(); return;
+  }
+  if (e.pointerType === 'touch' && ptrs.size === 1 && !e.replay) {
+    const ev = { button: e.button, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, clientX: e.clientX, clientY: e.clientY, pointerType: 'touch', pointerId: e.pointerId, preventDefault() { } };
+    pend = { ev, timer: setTimeout(flushPend, 120) };
+    return;
+  }
   if (e.pointerType === 'touch' && ptrs.size === 3 && pinch) pinch.max = 3;
   if (ptrs.size > 1) return;
   const m = E.mouse;
@@ -7990,6 +8097,7 @@ function onDown(e) {
   startStroke('paint');
 }
 function onMove(e) {
+  if (pend && Math.abs(e.clientX - pend.ev.clientX) + Math.abs(e.clientY - pend.ev.clientY) > 8) flushPend();
   updateMouse(e);
   const p = ptrs.get(e.pointerId); if (p) { p[0] = e.clientX; p[1] = e.clientY; }
   const m = E.mouse;
@@ -8017,6 +8125,7 @@ function onMove(e) {
   need();
 }
 function onUp(e) {
+  if (pend) { updateMouse(e); flushPend(); }
   ptrs.delete(e.pointerId);
   if (drag && drag.lp) clearTimeout(drag.lp);
   if (drag && drag.kind === 'pinch') { if (ptrs.size < 2) { if (pinch && pinch.mv < 14 && performance.now() - pinch.t0 < 300) { if (pinch.max === 3) redo(); else undo(); } drag = null; } return; }
@@ -8166,9 +8275,10 @@ function openNum(mode) {
   const inp = $('numInput');
   inp.inputMode = mode === 'bpname' ? 'text' : 'numeric';
   inp.value = '';
+  if (mode === 'stones' && !E.sel) { const cur = E.world.valAt(m.cx, m.cy); if (cur > 0) inp.value = String(cur); }
   $('numNoStones').hidden = mode !== 'bpname'; $('numNoStones').classList.remove('on');
   $('numBox').hidden = false;
-  inp.focus(); setTimeout(() => { if (numMode) inp.focus(); }, 0);
+  inp.focus(); inp.select(); setTimeout(() => { if (numMode) { inp.focus(); inp.select(); } }, 0);
 }
 function closeNum() { $('numBox').hidden = true; numMode = null; cv.focus(); }
 function parseHuge(v) {
@@ -8303,18 +8413,18 @@ function simulate(now) {
   const turbo = E.batch > 0 || (E.running && curSpeed() === Infinity), W0 = E.world;
   if (turbo && W0.recOn) { W0.recOn = false; W0.dropHist(); } else if (!turbo && !W0.recOn) W0.recOn = true;
   if (E.batch > 0) {
-    while (E.batch > 0 && performance.now() - t0 < 12) { const k = Math.min(E.batch, 16); for (let j = 0; j < k; j++) E.world.step(); E.batch -= k; n += k; }
+    while (E.batch > 0 && performance.now() - t0 < (E.budget || 12)) { const k = Math.min(E.batch, 16); for (let j = 0; j < k; j++) E.world.step(); E.batch -= k; n += k; }
     if (E.batch <= 0) E.batch = 0;
     updateProg();
     if (!E.batch) syncPlay();
   } else if (E.running) {
     const dt = Math.min(100, now - E.last); E.last = now;
     const tps = curSpeed();
-    if (tps === Infinity) { while (performance.now() - t0 < 12) { for (let k = 0; k < 16; k++) E.world.step(); n += 16; } }
+    if (tps === Infinity) { while (performance.now() - t0 < (E.budget || 12)) { for (let k = 0; k < 16; k++) E.world.step(); n += 16; } }
     else {
       E.acc += dt * tps / 1000;
       const cap = Math.max(3, tps * 0.2); if (E.acc > cap) E.acc = cap;
-      while (E.acc >= 1 && performance.now() - t0 < 12) { E.world.step(); E.acc--; n++; }
+      while (E.acc >= 1 && performance.now() - t0 < (E.budget || 12)) { E.world.step(); E.acc--; n++; }
     }
     if (n) E.stepMs = (E.stepMs || 0) * 0.7 + (performance.now() - t0) / n * 0.3;
   }
@@ -8330,6 +8440,13 @@ function frame(now) {
   frame.shown = now;
   E.fps.n++;
   if (now - E.fps.t0 >= 500) { E.fps.v = Math.round(E.fps.n * 1000 / (now - E.fps.t0)); E.fps.n = 0; E.fps.t0 = now; updateHud(); }
+  const dtRaw = now - (frame.last || now);
+  if (dtRaw > 0 && dtRaw < 200) {
+    E.per = E.per ? Math.min(E.per * 1.002 + 0.01, dtRaw) : dtRaw;
+    const lim = Math.max(E.per * 1.35, E.per + 3);
+    if (dtRaw > lim) E.budget = Math.max(2, (E.budget || 12) * 0.8);
+    else if (dtRaw < E.per * 1.15 + 1) E.budget = Math.min(12, (E.budget || 12) * 1.04 + 0.2);
+  }
   const dt = Math.min(50, now - (frame.last || now)); frame.last = now;
   const v = E.view;
   const k = E.keys, sp = (k.has('ShiftLeft') ? 1500 : 600) / v.z;
@@ -8352,7 +8469,7 @@ function frame(now) {
   simulate(now); updateCellTip();
   setDis('btnRewind', !E.snap); setDis('btnTUndo', !E.world.hist.length); setDis('btnTRedo', !E.world.redoN);
   if (E.need) { E.need = false; draw(); updateSelUI(); drawMini(); if (!Cfg.hideInfo) updateHud(); }
-  if (E.dirtySave && !E.saving && E.meta && now - E.lastSave > Math.max(4000, ((E.meta.cells || 0) / 40))) saveNow(false);
+  if (E.dirtySave && !E.saving && E.meta && Cfg.autoSave !== 'off' && now - E.lastSave > (Cfg.autoSave === 'auto' ? Math.max(4000, ((E.meta.cells || 0) / 40)) : +Cfg.autoSave * 1000)) saveNow(false);
 }
 function softFrame(ctx, x, y, w, h, col, fillA, strokeA, dash) {
   const r = Math.min(10, w / 4, h / 4);
@@ -8528,7 +8645,7 @@ function loadLesson(i) {
 function initEditor() {
   cv = $('cv'); cx2 = cv.getContext('2d', { alpha: false });
   cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove);
-  cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', onUp); cv.addEventListener('pointerleave', onLeave);
+  cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', e => { dropPend(); onUp(e); }); cv.addEventListener('pointerleave', onLeave);
   cv.addEventListener('wheel', onWheel, { passive: false });
   cv.addEventListener('contextmenu', e => e.preventDefault());
   $('stage').addEventListener('contextmenu', e => e.preventDefault());
@@ -8565,8 +8682,8 @@ function initEditor() {
   });
   document.addEventListener('contextmenu', e => { if (!$('editor').hidden && !(e.target.closest && e.target.closest('textarea, input'))) e.preventDefault(); });
   for (const id of ['topbar', 'lesson']) $(id).addEventListener('click', e => { if (e.target.closest('button') && $('numBox').hidden) cv.focus(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(false); });
-  window.addEventListener('pagehide', () => saveNow(false));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && Cfg.autoSave !== 'off') saveNow(false); });
+  window.addEventListener('pagehide', () => { if (Cfg.autoSave !== 'off') saveNow(false); });
   bindTips(); buildPalette(); hydrateIcons(document); applyView();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { refreshPalette(); need(); });
   requestAnimationFrame(frame);
@@ -8830,6 +8947,7 @@ function radBuild(list, cx, cy) {
   if (dur > 0) requestAnimationFrame(tick); else d.slices.forEach(s => { s.g.style.opacity = 1; s.g.removeAttribute('transform'); });
 }
 function radOpen() {
+  if (!RADIAL_ON) return;
   RAD.stack = []; RAD.ox = RAD.px; RAD.oy = RAD.py; RAD.open = true; RAD.t0 = performance.now(); RAD.shown = false;
   radBuild(RAD_CFG().slices, RAD.px, RAD.py); const box = $('rad'); box.hidden = false;
   box.style.visibility = 'visible';
@@ -8866,6 +8984,7 @@ function radRun(a) {
 async function radLoadPlans() { try { RAD.plans = await Store.plans(); } catch (e) { RAD.plans = []; } }
 function radIsKey(e) { return e.code === RAD_CFG().key; }
 function radKeyDown(e) {
+  if (!RADIAL_ON) return false;
   if (!radIsKey(e)) return false;
   if (inField(e) || anyDialog() || !$('numBox').hidden || $('editor').hidden || (E.tool === 'text' && E.textCur)) return false;
   e.preventDefault(); if (!e.repeat && !RAD.open) radOpen(); return true;
@@ -9310,7 +9429,7 @@ function simWorkerMain() {
 const ENGINE_SRC = "\nconst CS = 32, N = CS * CS;\nconst MAXS = 1e14, MAXSB = 100000000000000n;\nconst CLIM = 33554432;\nconst T = { EMPTY: 0, WIRE: 1, KILL: 2, CMP: 3, DUP: 4, WIRE2: 5, SRC: 6, DISP: 7, BTN: 8, RAND: 9, SWITCH: 10, SYM: 11, DIV: 12 };\n\nconst DIRECTIONAL = [0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1];\nconst VARIANT = [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1];\n\nconst PUSH = new Uint8Array([0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1]);\nconst DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];\n\nif (typeof BigInt.prototype.toJSON !== 'function') BigInt.prototype.toJSON = function () { return this.toString(); };\nfunction normSt(v) {\n  if (typeof v === 'string') { try { v = BigInt(v); } catch (e) { return 0; } }\n  if (typeof v === 'bigint') return v < 0n ? 0 : v <= MAXSB ? Number(v) : v;\n  v = Math.floor(v);\n  if (!(v > 0)) return 0;\n  return v <= MAXS ? v : BigInt(Math.min(v, Number.MAX_VALUE));\n}\nfunction addSt(a, b) { return normSt(typeof a === 'bigint' || typeof b === 'bigint' ? BigInt(a) + BigInt(b) : a + b); }\nfunction stOf(c, i) { const v = c.st[i]; return v === Infinity ? c.bg.get(i) : v; }\nclass Chunk {\n  constructor(cx, cy) {\n    this.cx = cx; this.cy = cy;\n    this.type = new Uint8Array(N);\n    this.dir = new Uint8Array(N);\n    this.st = new Float64Array(N);\n    this.mark = new Uint32Array(N);\n    this.nb = new Array(9).fill(null);\n    this.srcN = 0; this.bg = null;\n    this.ver = 0; this.mv = -1; this.mc = 0; this.dg = 0; this.sh = null;\n  }\n  isEmpty() {\n    const t = this.type, s = this.st;\n    for (let i = 0; i < N; i++) if (t[i] !== 0 || s[i] !== 0) return false;\n    return true;\n  }\n}\n\nclass World {\n  constructor() {\n    this.chunks = new Map();\n    this.tick = 0; this.rng = 123456789;\n    this.clrC = []; this.clrI = [];\n    this.curC = []; this.curI = []; this.curGen = 1;\n    this.nextC = []; this.nextI = [];\n    this.srcC = []; this.srcI = []; this.srcDirty = false;\n    this.opC = []; this.opI = new Int32Array(4096); this.opD = new Float64Array(4096); this.opN = 0;\n    this.bigN = 0; this.noBig = false; this.ovf = false; this.bopC = []; this.bopI = []; this.bopV = []; this.bopN = 0;\n    this.track = null; this.dgen = 1; this.mods = 0; this.vc = 0;\n    this.recOn = true; this.recMax = 1500000; this.recCount = 0; this.hist = []; this.redoN = 0;\n  }\n  dropHist() { if (this.hist.length) { this.hist = []; this.recCount = 0; } this.redoN = 0; }\n\n  getChunk(cx, cy, create) {\n    if (cx < -CLIM || cx >= CLIM || cy < -CLIM || cy >= CLIM) return null;\n    const k = (cx + CLIM) * 67108864 + (cy + CLIM);\n    let c = this.chunks.get(k);\n    if (!c && create) { c = new Chunk(cx, cy); this.chunks.set(k, c); }\n    return c || null;\n  }\n  nbr(c, ox, oy, create) {\n    if (ox === 0 && oy === 0) return c;\n    const j = (oy + 1) * 3 + ox + 1;\n    let n = c.nb[j];\n    if (n) return n;\n    n = this.getChunk(c.cx + ox, c.cy + oy, create);\n    if (n) c.nb[j] = n;\n    return n;\n  }\n  typeAt(x, y) { const c = this.getChunk(x >> 5, y >> 5, false); return c ? c.type[((y & 31) << 5) | (x & 31)] : 0; }\n  dirAt(x, y) { const c = this.getChunk(x >> 5, y >> 5, false); return c ? c.dir[((y & 31) << 5) | (x & 31)] : 0; }\n  stAt(x, y) { const c = this.getChunk(x >> 5, y >> 5, false); return c ? c.st[((y & 31) << 5) | (x & 31)] : 0; }\n  valAt(x, y) {\n    const c = this.getChunk(x >> 5, y >> 5, false); if (!c) return 0;\n    const i = ((y & 31) << 5) | (x & 31), v = c.st[i];\n    return v === Infinity ? c.bg.get(i) : v;\n  }\n  putBig(c, i, b) {\n    if (b > MAXSB) {\n      if (c.st[i] !== Infinity) { this.bigN++; c.st[i] = Infinity; }\n      if (!c.bg) c.bg = new Map();\n      c.bg.set(i, b);\n    } else {\n      if (c.st[i] === Infinity) { this.bigN--; c.bg.delete(i); }\n      c.st[i] = Number(b);\n    }\n  }\n\n  touch(c, i) {\n    if (PUSH[c.type[i]] && c.st[i] > 0 && c.mark[i] !== this.curGen) {\n      c.mark[i] = this.curGen; this.curC.push(c); this.curI.push(i);\n    }\n  }\n  setType(x, y, t, d) {\n    this.dropHist();\n    const c = this.getChunk(x >> 5, y >> 5, t !== 0);\n    if (!c) return;\n    const i = ((y & 31) << 5) | (x & 31);\n    const old = c.type[i];\n    if (isSrcT(old)) c.srcN--;\n    if (isSrcT(t)) c.srcN++;\n    if (isSrcT(old) || isSrcT(t)) this.srcDirty = true;\n    c.type[i] = t; c.ver = ++this.vc; this.mods++;\n    c.dir[i] = DIRECTIONAL[t] ? (d & (VARIANT[t] ? 7 : 3)) : 0;\n    this.touch(c, i);\n  }\n  setStones(x, y, s) {\n    this.dropHist();\n    let big = null;\n    s = normSt(s);\n    if (typeof s === 'bigint') { big = s; s = 0; }\n    const c = this.getChunk(x >> 5, y >> 5, big !== null || s > 0);\n    if (!c) return;\n    const i = ((y & 31) << 5) | (x & 31);\n    if (big !== null) this.putBig(c, i, big);\n    else { if (c.st[i] === Infinity) { this.bigN--; c.bg.delete(i); } c.st[i] = s; }\n    c.ver = ++this.vc; this.mods++;\n    this.touch(c, i);\n  }\n  setCell(x, y, t, d, s) { this.setType(x, y, t, d); this.setStones(x, y, s); }\n\n  clear() {\n    this.dropHist();\n    this.chunks.clear(); this.tick = 0; this.mods++; this.bigN = 0;\n    this.curC = []; this.curI = []; this.curGen = 1; this.nextC = []; this.nextI = [];\n    this.srcC = []; this.srcI = []; this.srcDirty = false;\n  }\n\n  pushOp(c, i, v) {\n    const n = this.opN;\n    this.opC[n] = c; this.opI[n] = i; this.opD[n] = v; this.opN = n + 1;\n  }\n  addOp(c, i, dx, dy, v) {\n    let x = (i & 31) + dx, y = (i >> 5) + dy, t = c;\n    if (x < 0 || x > 31 || y < 0 || y > 31) {\n      t = this.nbr(c, x >> 5, y >> 5, true);\n      if (!t) return;\n      x &= 31; y &= 31;\n    }\n    const ti = (y << 5) | x;\n    if (t.type[ti] === 11) return;\n    this.pushOp(t, ti, v);\n  }\n  addBig(c, i, dx, dy, v) {\n    if (v === 0n) return;\n    let x = (i & 31) + dx, y = (i >> 5) + dy, t = c;\n    if (x < 0 || x > 31 || y < 0 || y > 31) {\n      t = this.nbr(c, x >> 5, y >> 5, true);\n      if (!t) return;\n      x &= 31; y &= 31;\n    }\n    const ti = (y << 5) | x;\n    if (t.type[ti] === 11) return;\n    const n = this.bopN;\n    this.bopC[n] = t; this.bopI[n] = ti; this.bopV[n] = v; this.bopN = n + 1;\n  }\n  pushBig(c, i, v) { const n = this.bopN; this.bopC[n] = c; this.bopI[n] = i; this.bopV[n] = v; this.bopN = n + 1; }\n  readBig(c, i, dx, dy) {\n    let x = (i & 31) + dx, y = (i >> 5) + dy, t = c;\n    if (x < 0 || x > 31 || y < 0 || y > 31) {\n      t = this.nbr(c, x >> 5, y >> 5, false);\n      if (!t) return 0;\n      x &= 31; y &= 31;\n    }\n    const ti = (y << 5) | x;\n    if (t.type[ti] === 11) return 0;\n    const v = t.st[ti];\n    return v === Infinity ? t.bg.get(ti) : v;\n  }\n  isqrtB(n) {\n    if (n < 2n) return n;\n    let x = 1n << BigInt((n.toString(2).length + 1) >> 1);\n    for (;;) { const y = (x + n / x) >> 1n; if (y >= x) return x; x = y; }\n  }\n  binomB(n) {\n    const u1 = (this.next() + 1) / 4294967297, u2 = this.next() / 4294967296;\n    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283185307179586 * u2);\n    const zz = BigInt(Math.round(z * 1000000));\n    let k = n / 2n + zz * this.isqrtB(n) / 2000000n;\n    if (k < 0n) k = 0n; if (k > n) k = n;\n    return k;\n  }\n  bigCell(c, i, t, d) {\n    const b = c.bg.get(i);\n    switch (t) {\n      case 1: this.pushBig(c, i, -b); this.addBig(c, i, DX[d], DY[d], b); break;\n      case 8: this.pushBig(c, i, -b); this.addOp(c, i, DX[d], DY[d], 1); break;\n      case 9: { this.pushBig(c, i, -b); this.addBig(c, i, DX[d], DY[d], this.binomB(b)); break; }\n      case 2: this.pushBig(c, i, -b); break;\n      case 3: {\n        const dd = d & 3, flip = d >> 2;\n        const f = this.readBig(c, i, DX[dd], DY[dd]);\n        const o = ((b > f) !== (flip === 1)) ? (dd + 1) & 3 : (dd + 3) & 3;\n        this.pushBig(c, i, -b); this.addBig(c, i, DX[o], DY[o], b); break;\n      }\n      case 4: {\n        this.pushBig(c, i, -b);\n        const v = b - 1n, l = (d + 3) & 3, r = (d + 1) & 3;\n        this.addBig(c, i, DX[l], DY[l], v); this.addBig(c, i, DX[d], DY[d], v); this.addBig(c, i, DX[r], DY[r], v);\n        break;\n      }\n      case 5: this.pushBig(c, i, -b); this.addBig(c, i, DX[d] * 2, DY[d] * 2, b); break;\n      case 7: { const dd = d & 3; this.pushBig(c, i, -b); this.addBig(c, i, DX[dd], DY[dd], b); break; }\n      case 12: {\n        const dd = d & 3, f = this.readBig(c, i, DX[dd], DY[dd]);\n        const rr = (dd + 1 + (d >> 2) * 2) & 3, ll = (dd + 3 - (d >> 2) * 2) & 3;\n        this.pushBig(c, i, -b);\n        if (f > 0) {\n          const fb = typeof f === 'bigint' ? f : BigInt(f), q = b / fb, r = b - q * fb;\n          this.addBig(c, i, DX[rr], DY[rr], q); this.addBig(c, i, DX[ll], DY[ll], r);\n        } else this.addBig(c, i, DX[ll], DY[ll], b);\n        break;\n      }\n    }\n  }\n  applyBig(ng, nc, ni, vc) {\n    const oc = this.bopC, oi = this.bopI, ov = this.bopV, m = this.bopN;\n    for (let k = 0; k < m; k++) {\n      const c = oc[k], i = oi[k], v = ov[k];\n      const o = c.st[i];\n      this.putBig(c, i, (o === Infinity ? c.bg.get(i) : BigInt(o)) + v);\n      c.ver = vc;\n      if (v > 0n && PUSH[c.type[i]] && c.mark[i] !== ng) { c.mark[i] = ng; nc.push(c); ni.push(i); }\n    }\n    for (let k = 0; k < m; k++) { oc[k] = null; ov[k] = 0n; }\n    this.bopN = 0;\n  }\n  next() { let x = this.rng | 0; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.rng = x; return x >>> 0; }\n  binom(n) {\n    if (n <= 64) { let k = 0; for (let j = 0; j < n; j++) if (this.next() >>> 31) k++; return k; }\n    const u1 = (this.next() + 1) / 4294967297, u2 = this.next() / 4294967296;\n    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283185307179586 * u2);\n    return Math.max(0, Math.min(n, Math.round(n / 2 + z * Math.sqrt(n) / 2)));\n  }\n  readSt(c, i, dx, dy) {\n    let x = (i & 31) + dx, y = (i >> 5) + dy, t = c;\n    if (x < 0 || x > 31 || y < 0 || y > 31) {\n      t = this.nbr(c, x >> 5, y >> 5, false);\n      if (!t) return 0;\n      x &= 31; y &= 31;\n    }\n    const ti = (y << 5) | x;\n    return t.type[ti] === 11 ? 0 : t.st[ti];\n  }\n  rebuildSrc() {\n    this.srcC = []; this.srcI = [];\n    for (const c of this.chunks.values()) {\n      if (c.srcN <= 0) continue;\n      for (let i = 0; i < N; i++) if (isSrcT(c.type[i])) { this.srcC.push(c); this.srcI.push(i); }\n    }\n    this.srcDirty = false;\n  }\n\n  step() { this.redoN = 0; return this.stepCore(); }\n  undoTick() {\n    if (!this.hist.length) return false;\n    const r = this.hist.pop(); this.recCount -= r.c.length;\n    for (let k = r.c.length - 1; k >= 0; k--) { r.c[k].st[r.i[k]] = r.v[k]; r.c[k].ver = ++this.vc; }\n    this.rng = r.rng; this.tick--; this.mods++;\n    this.curC = r.actC; this.curI = r.actI; this.curGen++;\n    for (let k = 0; k < this.curC.length; k++) this.curC[k].mark[this.curI[k]] = this.curGen;\n    this.redoN++; return true;\n  }\n  redoTick() { if (!this.redoN) return false; const n = this.redoN; this.stepCore(); this.redoN = n - 1; return true; }\n  stepCore() {\n    if (this.srcDirty) this.rebuildSrc();\n    const C = this.curC, I = this.curI, n = C.length;\n    const rec = this.recOn && this.bigN === 0 ? { c: null, i: null, v: null, actC: C.slice(), actI: I.slice(), rng: this.rng } : null;\n    const need = n * 4 + this.srcC.length * 2 + 16;\n    if (this.opI.length < need) { const sz = Math.max(need, this.opI.length * 2); this.opI = new Int32Array(sz); this.opD = new Float64Array(sz); }\n    this.opN = 0;\n    for (let k = 0; k < n; k++) {\n      const c = C[k], i = I[k], s = c.st[i];\n      if (s <= 0) continue;\n      const t = c.type[i], d = c.dir[i];\n      if (s === Infinity) { this.bigCell(c, i, t, d); continue; }\n      switch (t) {\n        case 1:\n          this.pushOp(c, i, -s); this.addOp(c, i, DX[d], DY[d], s); break;\n        case 8:\n          this.pushOp(c, i, -s); this.addOp(c, i, DX[d], DY[d], 1); break;\n        case 9: {\n          this.pushOp(c, i, -s);\n          const k = this.binom(s);\n          if (k > 0) this.addOp(c, i, DX[d], DY[d], k);\n          break;\n        }\n        case 2:\n          this.pushOp(c, i, -s); break;\n        case 3: {\n          const dd = d & 3, flip = d >> 2;\n          const f = this.readSt(c, i, DX[dd], DY[dd]);\n          const o = ((s > f) !== (flip === 1)) ? (dd + 1) & 3 : (dd + 3) & 3;\n          this.pushOp(c, i, -s); this.addOp(c, i, DX[o], DY[o], s); break;\n        }\n        case 4: {\n          this.pushOp(c, i, -s);\n          const v = s - 1;\n          if (v > 0) {\n            const l = (d + 3) & 3, r = (d + 1) & 3;\n            this.addOp(c, i, DX[l], DY[l], v);\n            this.addOp(c, i, DX[d], DY[d], v);\n            this.addOp(c, i, DX[r], DY[r], v);\n          }\n          break;\n        }\n        case 5:\n          this.pushOp(c, i, -s); this.addOp(c, i, DX[d] * 2, DY[d] * 2, s); break;\n        case 7: {\n          const dd = d & 3; this.pushOp(c, i, -s); this.addOp(c, i, DX[dd], DY[dd], s); break;\n        }\n        case 12: {\n          const dd = d & 3, f = this.readSt(c, i, DX[dd], DY[dd]);\n          const rr = (dd + 1 + (d >> 2) * 2) & 3, ll = (dd + 3 - (d >> 2) * 2) & 3;\n          this.pushOp(c, i, -s);\n          if (f > 0 && f < Infinity) {\n            const q = Math.floor(s / f), r = s - q * f;\n            if (q > 0) this.addOp(c, i, DX[rr], DY[rr], q);\n            if (r > 0) this.addOp(c, i, DX[ll], DY[ll], r);\n          } else this.addOp(c, i, DX[ll], DY[ll], s);\n          break;\n        }\n      }\n    }\n    const sc = this.srcC, si = this.srcI;\n    for (let k = 0; k < sc.length; k++) {\n      const q = sc[k], qi = si[k];\n      if (q.type[qi] === 6) { const s6 = q.st[qi]; if (s6 === Infinity) this.pushBig(q, qi, -q.bg.get(qi)); else if (s6 > 0) this.pushOp(q, qi, -s6); { const sd = q.dir[qi] & 3; this.addOp(q, qi, DX[sd], DY[sd], 1); } }\n      else if (q.dir[qi] & 4) { const d = q.dir[qi] & 3; this.addOp(q, qi, DX[d], DY[d], 1); }\n    }\n    const ng = this.curGen + 1, nc = this.nextC, ni = this.nextI;\n    nc.length = 0; ni.length = 0;\n    const oc = this.opC, oi = this.opI, od = this.opD, m = this.opN, trk = this.track, dg = this.dgen;\n    let rc = null, ri = null, rv = null;\n    if (rec) { rc = new Array(m); ri = oi.slice(0, m); rv = new Float64Array(m); rec.c = rc; rec.i = ri; rec.v = rv; }\n    const vc = ++this.vc, ov = [];\n    for (let k = 0; k < m; k++) {\n      const c = oc[k], i = oi[k], dv = od[k], st = c.st;\n      if (rec) { rc[k] = c; rv[k] = st[i]; }\n      if (trk && c.dg !== dg) { c.dg = dg; (c.sh || (c.sh = new Float64Array(N))).set(st); trk.push(c); }\n      const o = st[i], v = o + dv; st[i] = v; c.ver = vc;\n      if (v > MAXS) ov.push(c, i, o, dv);\n      if (dv > 0 && PUSH[c.type[i]] && c.mark[i] !== ng) { c.mark[i] = ng; nc.push(c); ni.push(i); }\n    }\n    if (ov.length) {\n      if (this.noBig) this.ovf = true;\n      else for (let k = 0; k < ov.length; k += 4) {\n        const c = ov[k], i = ov[k + 1], o = ov[k + 2];\n        if (o === Infinity) c.bg.set(i, c.bg.get(i) + BigInt(ov[k + 3]));\n        else if (c.st[i] !== Infinity) this.putBig(c, i, BigInt(c.st[i]));\n      }\n    }\n    if (this.bopN) this.applyBig(ng, nc, ni, vc);\n    this.curC = nc; this.curI = ni; this.nextC = C; this.nextI = I; this.curGen = ng;\n    this.tick++; this.mods++;\n    if (this.bigN > 0 && !this.noBig) { this.dropHist(); }\n    else if (rec) {\n      this.hist.push(rec); this.recCount += rec.c.length;\n      let drop = 0;\n      while (this.recCount > this.recMax && drop < this.hist.length - 1) this.recCount -= this.hist[drop++].c.length;\n      if (drop) this.hist.splice(0, drop);\n    }\n    return m;\n  }\n\n  prune() {\n    for (const [k, c] of this.chunks) if (c.isEmpty()) this.chunks.delete(k);\n    for (const c of this.chunks.values()) c.nb.fill(null);\n  }\n  toData(share) {\n    this.prune();\n    const chunks = [];\n    for (const c of this.chunks.values()) {\n      chunks.push(share ? { cx: c.cx, cy: c.cy, type: c.type, dir: c.dir, st: c.st, bg: c.bg && c.bg.size ? c.bg : null } : { cx: c.cx, cy: c.cy, type: c.type.slice(), dir: c.dir.slice(), st: c.st.slice(), bg: c.bg && c.bg.size ? new Map(c.bg) : null });\n    }\n    return { chunks, tick: this.tick, rng: this.rng };\n  }\n  fromData(data) {\n    this.clear();\n    this.tick = data.tick || 0; this.rng = data.rng || 123456789;\n    for (const d of data.chunks) {\n      const c = this.getChunk(d.cx, d.cy, true);\n      c.type.set(d.type); c.dir.set(d.dir); c.st.set(d.st);\n      for (let i = 0; i < N; i++) {\n        if (isSrcT(c.type[i])) c.srcN++;\n        const v = c.st[i];\n        if (v === Infinity) {\n          const b = d.bg && d.bg.get(i);\n          c.st[i] = 0;\n          if (b) this.putBig(c, i, b);\n        } else if (v > MAXS) { c.st[i] = 0; this.putBig(c, i, BigInt(v)); }\n      }\n    }\n    this.srcDirty = true;\n    for (const c of this.chunks.values()) for (let i = 0; i < N; i++) this.touch(c, i);\n  }\n  rebuildActive() {\n    this.curGen++; this.curC = []; this.curI = []; this.nextC = []; this.nextI = [];\n    for (const c of this.chunks.values()) for (let i = 0; i < N; i++) this.touch(c, i);\n  }\n  cellCount() {\n    let n = 0;\n    for (const c of this.chunks.values()) for (let i = 0; i < N; i++) if (c.type[i] !== 0 || c.st[i] > 0) n++;\n    return n;\n  }\n}\nfunction isSrcT(t) { return t === 6 || t === 10; }\n\n\n\nconst FLAT_MAX = 24e6;\nconst FPUSH = new Uint8Array(256);\nfor (let i = 0; i < PUSH.length; i++) FPUSH[i] = PUSH[i];\n\nconst DXs = [0, 1, 0, -1], DYs = [-1, 0, 1, 0];\nfunction fTg(NB, id, dx, dy) {\n  const i = id & 1023, x = (i & 31) + dx, y = (i >> 5) + dy;\n  if (((x | y) & -32) === 0) return (id & -1024) | (y << 5) | x;\n  return (NB[(id >> 10) * 9 + ((y >> 5) + 1) * 3 + (x >> 5) + 1] << 10) | ((y & 31) << 5) | (x & 31);\n}\n\nclass FlatSim {\n  static compile(world) {\n    const KEY = (cx, cy) => (cx + 33554432) * 67108864 + (cy + 33554432);\n    const real = [], map = new Map();\n    for (const c of world.chunks.values()) { map.set(KEY(c.cx, c.cy), real.length); real.push(c); }\n    if (!real.length) return null;\n    const cxs = real.map(c => c.cx), cys = real.map(c => c.cy);\n    for (let k = 0, n = real.length; k < n; k++) {\n      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {\n        const key = KEY(cxs[k] + dx, cys[k] + dy);\n        if (!map.has(key)) { map.set(key, cxs.length); cxs.push(cxs[k] + dx); cys.push(cys[k] + dy); }\n      }\n      if (cxs.length * 1024 > FLAT_MAX) return null;\n    }\n    const slots = cxs.length, total = slots * 1024, f = new FlatSim();\n    f.CX = Int32Array.from(cxs); f.CY = Int32Array.from(cys);\n    const NB = f.NB = new Int32Array(slots * 9).fill(-1);\n    for (let k = 0; k < slots; k++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {\n      const q = map.get(KEY(cxs[k] + dx, cys[k] + dy));\n      if (q !== undefined) NB[k * 9 + (dy + 1) * 3 + dx + 1] = q;\n    }\n    const buf = new ArrayBuffer(total * 16); f.F = new Float64Array(buf); f.U = new Uint32Array(buf);\n    const U = f.U, F = f.F;\n    for (let k = 0; k < real.length; k++) {\n      const c = real[k], base = k * 1024;\n      for (let i = 0; i < 1024; i++) { F[(base + i) << 1] = c.st[i]; U[((base + i) << 2) + 2] = c.type[i] | (c.dir[i] << 8); }\n    }\n    f.SH = new Float64Array(total); for (let id = 0; id < total; id++) f.SH[id] = F[id << 1];\n    f.win = new Int32Array(1 << 20); f.wn = 0; f.xs = new Int32Array(4096); f.xn = 0;\n    f.real = real.length; f.slots = slots;\n    const src = [], cur = [];\n    for (let id = 0, e = real.length * 1024; id < e; id++) {\n      const t = U[(id << 2) + 2] & 255;\n      if (t === 6 || t === 10) src.push(id);\n      if (FPUSH[t] && F[id << 1] > 0) cur.push(id);\n    }\n    f.src = Int32Array.from(src);\n    f.cur = Int32Array.from(cur); f.n = cur.length;\n    f.nxt = new Int32Array(Math.max(1024, cur.length * 2));\n    f.opId = new Int32Array(1024); f.opD = new Float64Array(1024);\n    f.gen = 1; f.tick = world.tick; f.rng = world.rng;\n    for (const id of cur) U[(id << 2) + 3] = f.gen;\n    f.worldChunks = real;\n    return f;\n  }\n\n  next() { let x = this.rng | 0; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.rng = x; return x >>> 0; }\n  binom(n) {\n    if (n <= 64) { let k = 0; for (let j = 0; j < n; j++) if (this.next() >>> 31) k++; return k; }\n    const u1 = (this.next() + 1) / 4294967297, u2 = this.next() / 4294967296;\n    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283185307179586 * u2);\n    return Math.max(0, Math.min(n, Math.round(n / 2 + z * Math.sqrt(n) / 2)));\n  }\n\n  step() {\n    const F = this.F, U = this.U, NB = this.NB, cur = this.cur, n = this.n, src = this.src;\n    const need = n * 4 + src.length * 2 + 16;\n    if (this.opId.length < need) { const sz = Math.max(need, this.opId.length * 2); this.opId = new Int32Array(sz); this.opD = new Float64Array(sz); }\n    const oi = this.opId, od = this.opD;\n    let m = 0;\n    this.addWin(cur, n); this.addWin(src, src.length);\n    for (let k = 0; k < n; k++) {\n      const id = cur[k], s = F[id << 1];\n      if (s <= 0) continue;\n      const meta = U[(id << 2) + 2], t = meta & 255, d = meta >>> 8;\n      switch (t) {\n        case 1: {\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[d], DYs[d]);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; }\n          break;\n        }\n        case 7: {\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[d & 3], DYs[d & 3]);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; }\n          break;\n        }\n        case 5: {\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[d] * 2, DYs[d] * 2);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; }\n          break;\n        }\n        case 2:\n          oi[m] = id; od[m++] = -s;\n          break;\n        case 8: {\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[d], DYs[d]);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = 1; }\n          break;\n        }\n        case 9: {\n          oi[m] = id; od[m++] = -s;\n          const q = this.binom(s);\n          if (q > 0) { const g = fTg(NB, id, DXs[d], DYs[d]); if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = q; } }\n          break;\n        }\n        case 3: {\n          const dd = d & 3, rg = fTg(NB, id, DXs[dd], DYs[dd]), f = (U[(rg << 2) + 2] & 255) === 11 ? 0 : F[rg << 1];\n          const o = ((s > f) !== ((d >> 2) === 1)) ? (dd + 1) & 3 : (dd + 3) & 3;\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[o], DYs[o]);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; }\n          break;\n        }\n        case 4: {\n          oi[m] = id; od[m++] = -s;\n          const v = s - 1;\n          if (v > 0) {\n            let g = fTg(NB, id, DXs[(d + 3) & 3], DYs[(d + 3) & 3]);\n            if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = v; }\n            g = fTg(NB, id, DXs[d], DYs[d]);\n            if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = v; }\n            g = fTg(NB, id, DXs[(d + 1) & 3], DYs[(d + 1) & 3]);\n            if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = v; }\n          }\n          break;\n        }\n        case 12: {\n          const dd = d & 3, rg = fTg(NB, id, DXs[dd], DYs[dd]), f = (U[(rg << 2) + 2] & 255) === 11 ? 0 : F[rg << 1];\n          const rr = (dd + 1 + (d >> 2) * 2) & 3, ll = (dd + 3 - (d >> 2) * 2) & 3;\n          oi[m] = id; od[m++] = -s;\n          if (f > 0) {\n            const q = Math.floor(s / f), r = s - q * f;\n            if (q > 0) { const g = fTg(NB, id, DXs[rr], DYs[rr]); if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = q; } }\n            if (r > 0) { const g = fTg(NB, id, DXs[ll], DYs[ll]); if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = r; } }\n          } else { const g = fTg(NB, id, DXs[ll], DYs[ll]); if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; } }\n          break;\n        }\n      }\n    }\n    for (let k = 0; k < src.length; k++) {\n      const id = src[k], meta = U[(id << 2) + 2];\n      if ((meta & 255) === 6) {\n        const s6 = F[id << 1];\n        if (s6 > 0) { oi[m] = id; od[m++] = -s6; }\n        const g = fTg(NB, id, DXs[(meta >>> 8) & 3], DYs[(meta >>> 8) & 3]);\n        if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = 1; }\n      } else if ((meta >>> 8) & 4) {\n        const g = fTg(NB, id, DXs[(meta >>> 8) & 3], DYs[(meta >>> 8) & 3]);\n        if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = 1; }\n      }\n    }\n    const ng = this.gen + 1;\n    if (this.nxt.length < m + 16) this.nxt = new Int32Array(Math.max(m + 16, this.nxt.length * 2));\n    const nxt = this.nxt;\n    let nn = 0, ov = null;\n    for (let k = 0; k < m; k++) {\n      const id = oi[k], dv = od[k], v = F[id << 1] + dv;\n      F[id << 1] = v;\n      if (v > MAXS) ov = true;\n      if (dv > 0) {\n        if (FPUSH[U[(id << 2) + 2] & 255] !== 0) { if (U[(id << 2) + 3] !== ng) { U[(id << 2) + 3] = ng; nxt[nn++] = id; } }\n        else { if (this.xn === this.xs.length) this.growX(); this.xs[this.xn++] = id; }\n      }\n    }\n    if (ov) this.ovf = true;\n    this.nxt = cur; this.cur = nxt; this.n = nn; this.gen = ng; this.tick++;\n    return true;\n  }\n\n  addWin(a, n) {\n    if (this.wn + n > this.win.length) { const w2 = new Int32Array(Math.max(this.win.length * 2, this.wn + n)); w2.set(this.win.subarray(0, this.wn)); this.win = w2; }\n    this.win.set(a.subarray(0, n), this.wn); this.wn += n;\n  }\n  growX() { const x = new Int32Array(this.xs.length * 2); x.set(this.xs); this.xs = x; }\n  emit(list, n, out) {\n    const F = this.F, SH = this.SH, CX = this.CX, CY = this.CY;\n    for (let k = 0; k < n; k++) {\n      const id = list[k], v = F[id << 1];\n      if (v === SH[id]) continue;\n      SH[id] = v;\n      if (out.n === out.cap) out.grow();\n      const q = out.n++, sl = id >> 10;\n      out.cx[q] = CX[sl]; out.cy[q] = CY[sl]; out.idx[q] = id & 1023; out.val[q] = v;\n    }\n  }\n  collect(out) {\n    this.emit(this.win, this.wn, out); this.emit(this.cur, this.n, out); this.emit(this.xs, this.xn, out);\n    this.wn = 0; this.xn = 0;\n    if (this.win.length > (1 << 24)) this.win = new Int32Array(1 << 20);\n  }\n\n  writeBack(world) {\n    const F = this.F, CX = this.CX, CY = this.CY;\n    for (let sl = 0; sl < this.slots; sl++) {\n      let c = sl < this.real ? this.worldChunks[sl] : null;\n      for (let i = 0; i < 1024; i++) {\n        const v = F[((sl << 10) + i) << 1];\n        if (v === 0 && !c) continue;\n        if (!c) { c = world.getChunk(CX[sl], CY[sl], true); if (!c) break; }\n        c.st[i] = v;\n      }\n    }\n    world.tick = this.tick; world.rng = this.rng; world.srcDirty = true;\n    world.rebuildActive();\n  }\n}\n\n";
 
 
-const APP_VERSION = 'Pebble Automaton 1.0.0', APP_BUILD = '2026-11-27';
+const APP_VERSION = 'Pebble Automaton 1.0.0', APP_BUILD = '2026-11-28';
 
 const ERRLOG = [];
 function noteError(msg, where) { ERRLOG.push({ t: new Date().toISOString(), msg: String(msg).slice(0, 400), where: where || '' }); if (ERRLOG.length > 5) ERRLOG.shift(); }
@@ -9378,7 +9497,7 @@ async function exportEverything() {
     used.add(n); return n + '.txt';
   };
   const worlds = (await Store.list()), plans = await Store.plans();
-  for (const m of worlds) { const r = await Store.load(m.id); if (r) files.push({ name: uniq('', m.name), data: enc.encode(await exportWorld(r.data, m.name, true, m.desc || '')) }); }
+  for (const m of worlds) { const r = await Store.load(m.id); if (r) files.push({ name: uniq('', m.name), data: enc.encode(await exportWorld(r.data, m.name, true, m.desc || '', null, hasRand(r.data))) }); }
   for (const p of plans) files.push({ name: uniq('plans/', p.name), data: enc.encode(await exportWorld(planToData(p), p.name, true, '')) });
   if (!files.length) { toast(s.exportAllNone); return; }
   await saveFile('pebble-automaton-' + new Date().toISOString().slice(0, 10) + '.zip', makeZip(files));
@@ -9561,7 +9680,9 @@ function initLibrary() {
 }
 
 
-const PUZZLES_ON = false;
+const AS_STEPS = ['auto', 'off', '3', '10', '30', '60', '300'];
+function asLabel(v) { const s = S(); return v === 'auto' ? s.saveAuto : v === 'off' ? s.saveOff : +v >= 60 ? (+v / 60) + ' ' + s.unitM : v + ' ' + s.unitS; }
+const PUZZLES_ON = false, RADIAL_ON = false, LIBRARY_ON = false;
 const SCREENS = ['scrMenu', 'scrCreate', 'scrLoad', 'scrLibrary', 'scrPuzzles', 'editor'];
 function showScreen(id) { for (const s of SCREENS) $(s).hidden = s !== id; hydrateIcons(document); }
 function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -9816,7 +9937,7 @@ function applyLayout() {
     put(el, c, gap, base, 0, 0);
     if (hit(el) || (tb === 'r' && c[1] === 'r')) { const side = tb === 'l' || tb === 'r'; put(el, c, gap, base, side ? BAR : 0, side ? 0 : BAR); }
   };
-  const rb = $('radBtn'); if (mob) { place(rb, 'br', true, 8); y.br += 60; }
+  const rb = $('radBtn'); if (mob && RADIAL_ON) { place(rb, 'br', true, 8); y.br += 60; }
   const mini = $('mini'), mh = mob ? 80 : 112;
   if (Cfg.minimap) { place(mini, 'br', false, 0); y.br += mh + 6; }
   const hc = Cfg.hintsPos, hn = $('hints');
@@ -9860,6 +9981,8 @@ function syncSettings() {
   document.querySelectorAll('#liSw .chk').forEach(l => { l.lastChild.checked = Cfg.listInfo[l.dataset.k]; });
   $('colsRng').value = Cfg.cols; $('colsVal').textContent = Cfg.cols; $('colsRng').disabled = Cfg.view !== 'tiles';
   renderListPrev();
+  $('asRng').value = AS_STEPS.indexOf(Cfg.autoSave); $('asVal').textContent = asLabel(Cfg.autoSave);
+  $('nfRng').value = Cfg.numFrom; $('nfVal').textContent = Cfg.numFrom;
   $('fpsRng').value = Math.max(0, FPS_STEPS.indexOf(Cfg.fps)); $('fpsVal').textContent = Cfg.fps ? Cfg.fps : S().fpsAuto;
   document.querySelectorAll('[data-an]').forEach(r => { const k = r.dataset.an; r.value = Cfg.anim[k]; document.querySelector('[data-anv="' + k + '"]').textContent = Cfg.anim[k] ? Cfg.anim[k] + '%' : S().animOff; });
   $('optTips').checked = Cfg.hideTips;
@@ -9905,9 +10028,9 @@ function openGuide() {
   openDlg('guideDlg');
 }
 
-const EXP = { data: null, items: null, name: '', latin: false, desc: '', noDesc: false, view: null, anchor: false };
+const EXP = { data: null, items: null, name: '', latin: false, desc: '', noDesc: false, view: null, anchor: false, seed: false, hasSeed: false };
 const expDesc = () => EXP.noDesc ? '' : EXP.desc;
-const expCode = fmt => EXP.items ? exportBundle(EXP.items, fmt) : exportWorld(EXP.data, EXP.name, fmt, expDesc(), EXP.anchor ? EXP.view : null);
+const expCode = fmt => EXP.items ? exportBundle(EXP.items, fmt) : exportWorld(EXP.data, EXP.name, fmt, expDesc(), EXP.anchor ? EXP.view : null, EXP.hasSeed && EXP.seed);
 async function renderExport() {
   $('fmtCjk').classList.toggle('on', !EXP.latin); $('fmtLatin').classList.toggle('on', EXP.latin);
   $('exportText').value = S().preparing; $('exportInfo').textContent = ''; $('exportLink').disabled = true;
@@ -9919,13 +10042,13 @@ async function renderExport() {
   } catch (err) { $('exportText').value = ''; $('exportInfo').textContent = err.message; }
 }
 function exportBundleDialog(items, name) {
-  Object.assign(EXP, { data: null, items, name, desc: '', noDesc: false, view: null, anchor: false }); $('expAnchorRow').hidden = true;
+  Object.assign(EXP, { data: null, items, name, desc: '', noDesc: false, view: null, anchor: false, hasSeed: false }); $('expAnchorRow').hidden = true; $('expSeedRow').hidden = true;
   $('exportTitle').textContent = name; $('expNoDesc').checked = false; $('expDescRow').hidden = true;
   openDlg('exportDlg'); renderExport();
 }
 function exportDialog(data, name, desc, view) {
   EXP.view = view || null; EXP.anchor = false; $('expAnchor').checked = false; $('expAnchorRow').hidden = !view;
-  EXP.data = data; EXP.items = null; EXP.name = name; EXP.desc = desc || ''; EXP.noDesc = false;
+  EXP.data = data; EXP.items = null; EXP.name = name; EXP.hasSeed = hasRand(data); EXP.seed = true; $('expSeed').checked = true; $('expSeedRow').hidden = !EXP.hasSeed; EXP.desc = desc || ''; EXP.noDesc = false;
   $('exportTitle').textContent = S().exportTitle; $('expNoDesc').checked = false; $('expDescRow').hidden = !EXP.desc;
   openDlg('exportDlg'); renderExport();
 }
@@ -10058,7 +10181,9 @@ function newMeta(name, desc) {
   const now = Date.now();
   return { id: Store.newId(), name: name || S().newWorld, desc: desc || '', created: now, modified: now, cells: 0, view: { x: 0.5, y: 0.5, z: 40 } };
 }
+function markTutSeen() { try { localStorage.setItem('pebble-tut-seen', '1'); } catch (e) { } $('goTutorial').classList.remove('hot'); }
 async function createAndOpen(name, world, desc, view) {
+  markTutSeen();
   const meta = newMeta(name, desc);
   meta.cells = world.cellCount(); meta.thumb = makeThumb(world);
   await Store.save(meta, world.toData(true));
@@ -10377,8 +10502,8 @@ async function boot() {
   document.querySelectorAll('[data-go="menu"]').forEach(b => { b.onclick = () => showScreen('scrMenu'); });
   $('goCreate').onclick = async () => { $('newName').value = await nextWorldName(); $('newDesc').value = ''; showScreen('scrCreate'); $('newName').focus(); $('newName').select(); };
   initLibrary(); $('goLoad').onclick = () => { $('loadSearch').value = ''; renderLoad(); };
-  $('loadSearch').oninput = renderLoad; $('bpSearch').oninput = renderPlans; $('exportAll').onclick = exportEverything; $('goTutorial').onclick = () => startTutorial();
-  window.addEventListener('beforeunload', e => { if (!Store.persistent && E.meta && !E.tutorial) { e.preventDefault(); e.returnValue = ''; } }); if (PUZZLES_ON) { $('goPuzzles').onclick = renderPuzzles; initPzMap(); } else $('goPuzzles').hidden = true;
+  $('loadSearch').oninput = renderLoad; $('bpSearch').oninput = renderPlans; $('exportAll').onclick = exportEverything; $('goTutorial').onclick = () => { markTutSeen(); startTutorial(); }; try { if (!localStorage.getItem('pebble-tut-seen')) $('goTutorial').classList.add('hot'); } catch (e) { }
+  window.addEventListener('beforeunload', e => { if ((!Store.persistent || (Cfg.autoSave === 'off' && E.dirtySave)) && E.meta && !E.tutorial) { e.preventDefault(); e.returnValue = ''; } }); if (PUZZLES_ON) { $('goPuzzles').onclick = renderPuzzles; initPzMap(); } else $('goPuzzles').hidden = true;
   $('goSettings').onclick = openSettings; $('goGuide').onclick = openGuide;
   const create = async () => createAndOpen($('newName').value.trim() || await nextWorldName(), new World(), $('newDesc').value.trim());
   $('doCreate').onclick = create;
@@ -10423,19 +10548,22 @@ async function boot() {
   document.querySelectorAll('[data-lay]').forEach(s => s.querySelectorAll('.btn').forEach(b => { b.onclick = () => { Cfg[s.dataset.lay] = b.dataset.v; Cfg.save(); applyLayout(); need(); }; }));
   buildPosModels(); buildListSettings(); applyLayout(); cfgIoBind();
   document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')));
+  $('radBtn').hidden = !RADIAL_ON; $('goLibrary').hidden = !LIBRARY_ON; document.querySelector('.tab[data-tab=rad]').hidden = !RADIAL_ON;
   radBindSettings(); radInit(); segInit(); keysBind();
   document.querySelectorAll('#stSeg [data-st]').forEach(b => { b.onclick = () => { Cfg.stoneSize = +b.dataset.st; Cfg.save(); syncSettings(); need(); }; });
   $('dnAlpha').oninput = e => { Cfg.dispAlpha = +e.target.value / 100; Cfg.save(); syncSettings(); need(); };
   $('btnReport').onclick = copyReport;
   $('aboutVer').textContent = APP_VERSION;
   $('stAlpha').oninput = e => { Cfg.stoneAlpha = +e.target.value / 100; Cfg.save(); syncSettings(); need(); };
+  $('asRng').oninput = e => { Cfg.autoSave = AS_STEPS[+e.target.value]; Cfg.save(); syncSettings(); };
+  $('nfRng').oninput = e => { Cfg.numFrom = +e.target.value; Cfg.save(); syncSettings(); need(); };
   $('fpsRng').oninput = e => { Cfg.fps = FPS_STEPS[+e.target.value]; Cfg.save(); syncSettings(); };
   $('optTips').onchange = e => { Cfg.hideTips = e.target.checked; Cfg.save(); hideTip(); };
   document.querySelectorAll('[data-an]').forEach(r => { r.oninput = () => { Cfg.anim[r.dataset.an] = +r.value; Cfg.save(); applyAnim(); syncSettings(); }; });
   const RESET_KEYS = {
-    gen: ['theme', 'pal', 'custom', 'scale', 'fps', 'stoneSize', 'stoneAlpha', 'mobile'],
+    gen: ['theme', 'pal', 'custom', 'scale', 'autoSave', 'fps', 'stoneSize', 'stoneAlpha', 'mobile'],
     lists: ['cols', 'view', 'listInfo'],
-    field: ['bgStyle', 'bgChunks', 'tbPos', 'hudPos', 'hintsPos', 'info', 'minimap', 'ruler', 'hilite', 'dispNum', 'dispAlpha', 'dispFill'],
+    field: ['bgStyle', 'bgChunks', 'tbPos', 'hudPos', 'hintsPos', 'info', 'minimap', 'ruler', 'hilite', 'dispNum', 'dispAlpha', 'dispFill', 'numFrom'],
     ctl: ['altMode', 'keys', 'hideTips', 'hideHints', 'hideInfo'],
   };
   document.querySelectorAll('[data-reset]').forEach(b => {
@@ -10468,6 +10596,7 @@ async function boot() {
   $('fmtCjk').onclick = () => { EXP.latin = false; renderExport(); };
   $('fmtLatin').onclick = () => { EXP.latin = true; renderExport(); };
   $('exportCopy').onclick = () => copyText('exportText');
+  $('expSeed').onchange = e => { EXP.seed = e.target.checked; renderExport(); };
   $('expAnchor').onchange = e => { EXP.anchor = e.target.checked; renderExport(); };
   $('expNoDesc').onchange = e => { EXP.noDesc = e.target.checked; renderExport(); };
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => { $(b.dataset.close).hidden = true; if (!$('editor').hidden) cv.focus(); }; });
