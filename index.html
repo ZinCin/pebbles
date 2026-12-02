@@ -306,6 +306,8 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 @keyframes cardIn { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 
 
+html, body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+input, textarea { user-select: text; -webkit-user-select: text; }
 #editor { height: 100%; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
 #topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px var(--gr) 8px var(--gl); background: var(--panel); }
 #topbar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
@@ -351,7 +353,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 #selbar .bar .gap { width: 1px; background: var(--line); margin: 3px 2px; }
 #sellab { font-size: 13px; font-weight: 800; line-height: 1.25; color: var(--accent-ink); background: var(--accent); border-radius: 6px; padding: 2px 8px; white-space: pre; pointer-events: none; font-variant-numeric: tabular-nums; }
 #mbar { position: absolute; left: var(--gl); right: var(--gr); display: flex; gap: 4px; padding: 4px; background: var(--panel); border-radius: 10px; overflow-x: auto; }
-#mbar .btn { flex: none; }
+#mbar .btn { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; }
 #mbar .btn.on { background: var(--accent); color: var(--accent-ink); }
 #radBtn { display: none; z-index: 12; width: 52px; height: 52px; border-radius: 50%; border: none; background: var(--accent); color: var(--accent-ink); touch-action: none; align-items: center; justify-content: center; }
 #radBtn .ic svg { width: 24px; height: 24px; }
@@ -477,6 +479,7 @@ body.short #mbar { right: calc(var(--gr) + 62px); }
 body.short #radBtn { bottom: 8px; }
 body.mobile .hidem, body.mobile #hints { display: none !important; }
 body.mobile #mini { width: 120px; height: 80px; }
+body.mobile #palette .tool > :last-child { display: none; }
 body.mobile #worldTitle { max-width: 110px; }
 body.mobile .row { flex-wrap: wrap; }
 </style>
@@ -559,14 +562,14 @@ body.mobile .row { flex-wrap: wrap; }
     <button class="btn small icon" id="btnTRedo" data-tt="tickFwd" aria-label="Tick forward" disabled><span class="ic" data-ic="redo"></span></button>
     <button class="btn small icon" id="btnPlay" aria-label="Start"><span class="ic" data-ic="play"></span></button>
     <button class="btn small icon" id="btnStep" data-tt="tickHint" aria-label="Tick"><span class="ic" data-ic="step"></span></button>
-    <button class="btn small icon" id="speedDown" aria-label="Slower"><span class="ic" data-ic="minus"></span></button>
+    <button class="btn small icon" id="speedDown" data-tt="speedDownTip" aria-label="Slower"><span class="ic" data-ic="minus"></span></button>
     <span id="speedLabel"></span>
-    <button class="btn small icon" id="speedUp" aria-label="Faster"><span class="ic" data-ic="plus"></span></button>
+    <button class="btn small icon" id="speedUp" data-tt="speedUpTip" aria-label="Faster"><span class="ic" data-ic="plus"></span></button>
     <button class="btn small icon" id="btnSpeed" data-tt="speedTip" aria-label="TPS"><span class="ic" data-ic="gauge"></span></button>
     <button class="btn small" id="btnRunN" data-tt="runN"><span class="ic" data-ic="fast"></span></button>
     <span class="grow"></span>
     <button class="btn small icon" id="btnPlans" data-tt="bpHint" aria-label="Blueprints"><span class="ic" data-ic="bookmark"></span></button>
-    <button class="btn small icon hidem" id="btnGuide" data-tt="guide" aria-label="Guide"><span class="ic" data-ic="book"></span></button>
+    <button class="btn small icon" id="btnGuide" data-tt="guide" aria-label="Guide"><span class="ic" data-ic="book"></span></button>
   </div>
   <div id="stage">
     <canvas id="cv" tabindex="0"></canvas>
@@ -623,7 +626,7 @@ body.mobile .row { flex-wrap: wrap; }
       <button class="btn small icon" data-m="undo" aria-label="Undo"><span class="ic" data-ic="undo"></span></button>
       <button class="btn small icon" data-m="redo" aria-label="Redo"><span class="ic" data-ic="redo"></span></button>
       <button class="btn small icon" data-m="num" aria-label="Pebbles"><span class="ic" data-ic="pebbles"></span></button>
-      <button class="btn small icon" data-m="guide" aria-label="Guide"><span class="ic" data-ic="book"></span></button>
+      <button class="btn small icon" data-m="paste" aria-label="Paste"><span class="ic" data-ic="paste"></span></button>
     </div>
   </div>
 </section>
@@ -750,7 +753,7 @@ body.mobile .row { flex-wrap: wrap; }
       <div class="field-row"><span data-i="an_toast"></span><span class="rng"><input type="range" min="0" max="300" step="10" data-an="toast" aria-label="toast"><b data-anv="toast"></b></span></div>
       <div class="field-row"><span data-i="an_zoom"></span><span class="rng"><input type="range" min="0" max="300" step="10" data-an="zoom" aria-label="zoom"><b data-anv="zoom"></b></span></div>
       <div class="field-row"><span data-i="an_pan"></span><span class="rng"><input type="range" min="0" max="300" step="10" data-an="pan" aria-label="pan"><b data-anv="pan"></b></span></div>
-      <div class="field-row"><span data-i="an_wheel"></span><span class="rng"><input type="range" min="0" max="300" step="10" data-an="wheel" aria-label="wheel"><b data-anv="wheel"></b></span></div>
+      <div class="field-row" hidden><span data-i="an_wheel"></span><span class="rng"><input type="range" min="0" max="300" step="10" data-an="wheel" aria-label="wheel"><b data-anv="wheel"></b></span></div>
       <button class="btn small" style="align-self:flex-start" id="animReset" ><span class="ic" data-ic="restart"></span><span data-i="animReset"></span></button>
     </div>
     <div class="line-end"><button class="btn" data-close="settingsDlg" ><span class="ic" data-ic="x"></span><span data-i="close"></span></button></div>
@@ -2215,7 +2218,6 @@ function puzzleCanEditP(p, x, y, nt, ns) {
   });
 })();
 
-/* Создано tools/build.py из папки src/catalog. */
 PUZZLES.push(...[].map(p => Object.assign({ catalog: true }, p)));
 
 
@@ -2477,6 +2479,7 @@ const ICONS = {
   next: '<path d="M3 8h9.5M8.5 4l4 4-4 4"/>',
   plus: '<path d="M8 3v10M3 8h10"/>',
   x: '<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>',
+  paste: '<rect x="3.5" y="3.5" width="9" height="10" rx="1.8"/><path d="M6 3.5V3a1 1 0 011-1h2a1 1 0 011 1v.5M6 8h4M6 10.5h4"/>',
   copy: '<rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.8"/><path d="M3 10.5V4.8A1.8 1.8 0 014.8 3h5.7"/>',
   cut: '<circle cx="4.5" cy="11.5" r="1.7"/><circle cx="4.5" cy="4.5" r="1.7"/><path d="M5.8 5.7L13 12M5.8 10.3L13 4"/>',
   trash: '<path d="M2.8 4.5h10.4M6.2 4.5V3.4a.9.9 0 01.9-.9h1.8a.9.9 0 01.9.9v1.1M4.2 4.5l.6 7.8a1.2 1.2 0 001.2 1.1h4a1.2 1.2 0 001.2-1.1l.6-7.8"/>',
@@ -2899,8 +2902,11 @@ STR.be = {
   radDeadL: 'Адхіленне для выбару',
   radPress: 'Націсніце клавішу або кнопку мышы',
   expNoDesc: 'Не ўключаць апісанне',
-  expAnchor: 'Дадаць бягучае месца і маштаб',
+  expAnchor: 'Дадаць бягучыя каардынаты камеры',
   expSeed: 'Захаваць зерне выпадковасці',
+  badCode: 'Нявалідны код свету',
+  speedDownTip: 'Павольней ([)',
+  speedUpTip: 'Хутчэй (])',
   numFromL: 'Лік у камені з',
   unitM: 'хв',
   unitS: 'с',
@@ -2915,8 +2921,8 @@ STR.be = {
   an_ui: 'Кнопкі і навядзенне',
   an_sw: 'Пераключальнікі',
   an_toast: 'Паведамленні',
-  an_zoom: 'Плаўны маштаб',
-  an_pan: 'Плаўнае перамяшчэнне',
+  an_zoom: 'Змена маштабу',
+  an_pan: 'Перамяшчэнне',
   an_wheel: 'Круглае меню',
   animOff: 'Выкл',
   tabRad: 'Круг',
@@ -3379,8 +3385,11 @@ STR.de = {
   radDeadL: 'Abweichung zur Auswahl',
   radPress: 'Drücke eine Taste oder Maustaste',
   expNoDesc: 'Beschreibung weglassen',
-  expAnchor: 'Aktuelle Position und Zoom einbeziehen',
+  expAnchor: 'Aktuelle Kamerakoordinaten einbeziehen',
   expSeed: 'Zufallsstartwert beibehalten',
+  badCode: 'Ungültiger Weltcode',
+  speedDownTip: 'Langsamer ([)',
+  speedUpTip: 'Schneller (])',
   numFromL: 'Zahl ab',
   unitM: 'Min',
   unitS: 's',
@@ -3395,8 +3404,8 @@ STR.de = {
   an_ui: 'Knöpfe und Hover',
   an_sw: 'Schalter',
   an_toast: 'Meldungen',
-  an_zoom: 'Sanfter Zoom',
-  an_pan: 'Sanfte Bewegung',
+  an_zoom: 'Zoomänderung',
+  an_pan: 'Bewegung',
   an_wheel: 'Radialmenü',
   animOff: 'Aus',
   tabRad: 'Rad',
@@ -3880,8 +3889,11 @@ STR.en = {
   radDeadL: 'Deviation to select',
   radPress: 'Press a key or a mouse button',
   expNoDesc: 'Leave out the description',
-  expAnchor: 'Include current position and zoom',
+  expAnchor: 'Include current camera coordinates',
   expSeed: 'Keep the random seed',
+  badCode: 'Invalid world code',
+  speedDownTip: 'Slower ([)',
+  speedUpTip: 'Faster (])',
   numFromL: 'Show a number from',
   unitM: 'min',
   unitS: 's',
@@ -3896,8 +3908,8 @@ STR.en = {
   an_ui: 'Buttons and hover',
   an_sw: 'Switches',
   an_toast: 'Messages',
-  an_zoom: 'Smooth zoom',
-  an_pan: 'Smooth movement',
+  an_zoom: 'Zooming',
+  an_pan: 'Movement',
   an_wheel: 'Radial menu',
   animOff: 'Off',
   tabRad: 'Wheel',
@@ -4360,8 +4372,11 @@ STR.es = {
   radDeadL: 'Desviación para elegir',
   radPress: 'Pulsa una tecla o un botón del ratón',
   expNoDesc: 'Omitir la descripción',
-  expAnchor: 'Incluir la posición y el zoom actuales',
+  expAnchor: 'Incluir las coordenadas actuales de la cámara',
   expSeed: 'Conservar la semilla aleatoria',
+  badCode: 'Código de mundo no válido',
+  speedDownTip: 'Más lento ([)',
+  speedUpTip: 'Más rápido (])',
   numFromL: 'Mostrar número desde',
   unitM: 'min',
   unitS: 's',
@@ -4376,8 +4391,8 @@ STR.es = {
   an_ui: 'Botones y cursor encima',
   an_sw: 'Interruptores',
   an_toast: 'Mensajes',
-  an_zoom: 'Zoom suave',
-  an_pan: 'Movimiento suave',
+  an_zoom: 'Cambio de zoom',
+  an_pan: 'Movimiento',
   an_wheel: 'Menú radial',
   animOff: 'No',
   tabRad: 'Rueda',
@@ -4840,8 +4855,11 @@ STR.fr = {
   radDeadL: 'Écart pour sélectionner',
   radPress: 'Appuyez sur une touche ou un bouton de la souris',
   expNoDesc: 'Omettre la description',
-  expAnchor: 'Inclure la position et le zoom actuels',
+  expAnchor: 'Inclure les coordonnées actuelles de la caméra',
   expSeed: 'Conserver la graine aléatoire',
+  badCode: 'Code de monde invalide',
+  speedDownTip: 'Plus lent ([)',
+  speedUpTip: 'Plus rapide (])',
   numFromL: 'Nombre affiché dès',
   unitM: 'min',
   unitS: 's',
@@ -4856,8 +4874,8 @@ STR.fr = {
   an_ui: 'Boutons et survol',
   an_sw: 'Interrupteurs',
   an_toast: 'Messages',
-  an_zoom: 'Zoom fluide',
-  an_pan: 'Déplacement fluide',
+  an_zoom: 'Changement de zoom',
+  an_pan: 'Déplacement',
   an_wheel: 'Menu radial',
   animOff: 'Désactivé',
   tabRad: 'Roue',
@@ -5320,8 +5338,11 @@ STR.ja = {
   radDeadL: '選択に必要なずれ',
   radPress: 'キーまたはマウスボタンを押してください',
   expNoDesc: '説明を含めない',
-  expAnchor: '現在の位置と拡大率を含める',
+  expAnchor: '現在のカメラ座標を含める',
   expSeed: '乱数の種を保存する',
+  badCode: '無効なワールドコード',
+  speedDownTip: '遅くする ([)',
+  speedUpTip: '速くする (])',
   numFromL: '数字を表示する個数',
   unitM: '分',
   unitS: '秒',
@@ -5336,8 +5357,8 @@ STR.ja = {
   an_ui: 'ボタンとホバー',
   an_sw: 'スイッチ',
   an_toast: 'メッセージ',
-  an_zoom: 'なめらかなズーム',
-  an_pan: 'なめらかな移動',
+  an_zoom: 'ズームの変更',
+  an_pan: '移動',
   an_wheel: 'ラジアルメニュー',
   animOff: 'オフ',
   tabRad: 'ホイール',
@@ -5821,8 +5842,11 @@ STR.ru = {
   radDeadL: 'Отклонение для выбора',
   radPress: 'Нажмите клавишу или кнопку мыши',
   expNoDesc: 'Не включать описание',
-  expAnchor: 'Включить текущее место и масштаб',
+  expAnchor: 'Включить текущие координаты камеры',
   expSeed: 'Сохранить зерно случайности',
+  badCode: 'Не валидный код мира',
+  speedDownTip: 'Медленнее ([)',
+  speedUpTip: 'Быстрее (])',
   numFromL: 'Число в камне с',
   unitM: 'мин',
   unitS: 'с',
@@ -5837,8 +5861,8 @@ STR.ru = {
   an_ui: 'Кнопки и наведение',
   an_sw: 'Переключатели',
   an_toast: 'Сообщения',
-  an_zoom: 'Плавный масштаб',
-  an_pan: 'Плавное перемещение',
+  an_zoom: 'Изменение масштаба',
+  an_pan: 'Перемещение',
   an_wheel: 'Круговое меню',
   animOff: 'Выкл',
   tabRad: 'Круг',
@@ -6301,8 +6325,11 @@ STR.uk = {
   radDeadL: 'Відхилення для вибору',
   radPress: 'Натисніть клавішу або кнопку миші',
   expNoDesc: 'Не включати опис',
-  expAnchor: 'Додати поточне місце й масштаб',
+  expAnchor: 'Додати поточні координати камери',
   expSeed: 'Зберегти зерно випадковості',
+  badCode: 'Недійсний код світу',
+  speedDownTip: 'Повільніше ([)',
+  speedUpTip: 'Швидше (])',
   numFromL: 'Число в камені з',
   unitM: 'хв',
   unitS: 'с',
@@ -6317,8 +6344,8 @@ STR.uk = {
   an_ui: 'Кнопки та наведення',
   an_sw: 'Перемикачі',
   an_toast: 'Повідомлення',
-  an_zoom: 'Плавний масштаб',
-  an_pan: 'Плавне переміщення',
+  an_zoom: 'Зміна масштабу',
+  an_pan: 'Переміщення',
   an_wheel: 'Кругове меню',
   animOff: 'Вимк',
   tabRad: 'Коло',
@@ -6781,8 +6808,11 @@ STR.zh = {
   radDeadL: '选中所需的偏移',
   radPress: '请按下一个键或鼠标按键',
   expNoDesc: '不含描述',
-  expAnchor: '包含当前位置和缩放',
+  expAnchor: '包含当前相机坐标',
   expSeed: '保留随机种子',
+  badCode: '无效的世界代码',
+  speedDownTip: '减速 ([)',
+  speedUpTip: '加速 (])',
   numFromL: '从此数量显示数字',
   unitM: '分钟',
   unitS: '秒',
@@ -6797,8 +6827,8 @@ STR.zh = {
   an_ui: '按钮与悬停',
   an_sw: '开关',
   an_toast: '消息',
-  an_zoom: '平滑缩放',
-  an_pan: '平滑移动',
+  an_zoom: '缩放变化',
+  an_pan: '移动',
   an_wheel: '轮盘菜单',
   animOff: '关闭',
   tabRad: '轮盘',
@@ -7172,11 +7202,11 @@ const SPOS = [
   [[.68, .12], [.88, .12], [.68, .32], [.88, .32], [.78, .22]],
 ];
 (function () {
-  for (let n = 6; n <= 9; n++) {
-    const cols = n === 6 ? 3 : n === 9 ? 3 : 4, rows = Math.ceil(n / cols), P = [];
-    for (let j = 0; j < n; j++) P.push([0.66 + (j % cols) * (0.24 / (cols - 1)), 0.12 + Math.floor(j / cols) * (rows > 1 ? 0.22 / (rows - 1) : 0)]);
-    SPOS[n] = P;
-  }
+  const X = [0.68, 0.78, 0.88], Y = [0.12, 0.22, 0.32], two = [X[0], X[2]];
+  SPOS[6] = []; for (const y of Y) for (const x of two) SPOS[6].push([x, y]);
+  SPOS[7] = SPOS[6].concat([[X[1], Y[1]]]);
+  SPOS[9] = []; for (const y of Y) for (const x of X) SPOS[9].push([x, y]);
+  SPOS[8] = SPOS[9].filter((q, k) => k !== 4);
 })();
 function addStones(path, texts, s, sx, sy, z) {
   if (s <= 0) return;
@@ -7781,7 +7811,7 @@ function pickTool(item) {
   refreshPalette(); onModeChange(); need();
 }
 function cancelMode() {
-  E.paste = false; E.grab = null; E.sel = null; E.tool = 'none'; E.textCur = null; E.selHold = null; E.eraseMode = false;
+  E.paste = false; E.grab = null; E.sel = null; E.tool = 'none'; E.textCur = null; E.selHold = null; E.eraseMode = false; E.pipeMode = false;
   refreshPalette(); onModeChange(); need();
 }
 function selHoldStart() {
@@ -8064,6 +8094,7 @@ function onDown(e) {
   let b = e.button;
   if (b === 0 && e.ctrlKey && /Mac/i.test(navigator.platform || '')) b = 2;
   if (E.selHold && b === 0) return;
+  if (E.pipeMode && b === 0) { E.pipeMode = false; E.mouse.inside = true; pipette(); for (const bb of $('mbar').querySelectorAll('[data-m=pipette]')) bb.classList.remove('on'); return; }
   if (b === 1) { drag = { kind: 'pan', lx: e.clientX, ly: e.clientY, moved: 99 }; cv.classList.add('grabbing'); e.preventDefault(); return; }
   if (b === 2) {
     if (E.paste) { E.paste = false; E.grab = null; refreshPalette(); onModeChange(); need(); return; }
@@ -8575,13 +8606,14 @@ function applyView() {
 function mobAct(a) {
   if (a === 'select') { const on = E.tool !== 'select'; cancelMode(); if (on) { E.tool = 'select'; onModeChange(); } }
   else if (a === 'erase') { const on = !E.eraseMode; cancelMode(); E.eraseMode = on; }
-  else if (a === 'pipette') { const m = E.mouse; m.inside = true; pipette(); }
-  else if (a === 'rot') setDir(1);
+  else if (a === 'pipette') { const on = !E.pipeMode; cancelMode(); E.pipeMode = on; }
+  else if (a === 'paste') doPaste();
+  else if (a === 'rot') { if (E.paste || E.sel) setDir(1); else setDir((E.brush.d + 1) & 3); }
   else if (a === 'mir') doFlip();
   else if (a === 'undo') undo(); else if (a === 'redo') redo();
   else if (a === 'num') { if (E.sel) openNum('stones'); else pickTool(MISC_TOOLS[0]); }
   else if (a === 'guide') openGuide();
-  for (const b of $('mbar').querySelectorAll('[data-m]')) b.classList.toggle('on', (b.dataset.m === 'select' && E.tool === 'select') || (b.dataset.m === 'erase' && E.eraseMode));
+  for (const b of $('mbar').querySelectorAll('[data-m]')) b.classList.toggle('on', (b.dataset.m === 'select' && E.tool === 'select') || (b.dataset.m === 'erase' && E.eraseMode) || (b.dataset.m === 'pipette' && !!E.pipeMode));
   need();
 }
 function selAct(a) {
@@ -9429,7 +9461,7 @@ function simWorkerMain() {
 const ENGINE_SRC = "\nconst CS = 32, N = CS * CS;\nconst MAXS = 1e14, MAXSB = 100000000000000n;\nconst CLIM = 33554432;\nconst T = { EMPTY: 0, WIRE: 1, KILL: 2, CMP: 3, DUP: 4, WIRE2: 5, SRC: 6, DISP: 7, BTN: 8, RAND: 9, SWITCH: 10, SYM: 11, DIV: 12 };\n\nconst DIRECTIONAL = [0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1];\nconst VARIANT = [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1];\n\nconst PUSH = new Uint8Array([0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 1]);\nconst DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];\n\nif (typeof BigInt.prototype.toJSON !== 'function') BigInt.prototype.toJSON = function () { return this.toString(); };\nfunction normSt(v) {\n  if (typeof v === 'string') { try { v = BigInt(v); } catch (e) { return 0; } }\n  if (typeof v === 'bigint') return v < 0n ? 0 : v <= MAXSB ? Number(v) : v;\n  v = Math.floor(v);\n  if (!(v > 0)) return 0;\n  return v <= MAXS ? v : BigInt(Math.min(v, Number.MAX_VALUE));\n}\nfunction addSt(a, b) { return normSt(typeof a === 'bigint' || typeof b === 'bigint' ? BigInt(a) + BigInt(b) : a + b); }\nfunction stOf(c, i) { const v = c.st[i]; return v === Infinity ? c.bg.get(i) : v; }\nclass Chunk {\n  constructor(cx, cy) {\n    this.cx = cx; this.cy = cy;\n    this.type = new Uint8Array(N);\n    this.dir = new Uint8Array(N);\n    this.st = new Float64Array(N);\n    this.mark = new Uint32Array(N);\n    this.nb = new Array(9).fill(null);\n    this.srcN = 0; this.bg = null;\n    this.ver = 0; this.mv = -1; this.mc = 0; this.dg = 0; this.sh = null;\n  }\n  isEmpty() {\n    const t = this.type, s = this.st;\n    for (let i = 0; i < N; i++) if (t[i] !== 0 || s[i] !== 0) return false;\n    return true;\n  }\n}\n\nclass World {\n  constructor() {\n    this.chunks = new Map();\n    this.tick = 0; this.rng = 123456789;\n    this.clrC = []; this.clrI = [];\n    this.curC = []; this.curI = []; this.curGen = 1;\n    this.nextC = []; this.nextI = [];\n    this.srcC = []; this.srcI = []; this.srcDirty = false;\n    this.opC = []; this.opI = new Int32Array(4096); this.opD = new Float64Array(4096); this.opN = 0;\n    this.bigN = 0; this.noBig = false; this.ovf = false; this.bopC = []; this.bopI = []; this.bopV = []; this.bopN = 0;\n    this.track = null; this.dgen = 1; this.mods = 0; this.vc = 0;\n    this.recOn = true; this.recMax = 1500000; this.recCount = 0; this.hist = []; this.redoN = 0;\n  }\n  dropHist() { if (this.hist.length) { this.hist = []; this.recCount = 0; } this.redoN = 0; }\n\n  getChunk(cx, cy, create) {\n    if (cx < -CLIM || cx >= CLIM || cy < -CLIM || cy >= CLIM) return null;\n    const k = (cx + CLIM) * 67108864 + (cy + CLIM);\n    let c = this.chunks.get(k);\n    if (!c && create) { c = new Chunk(cx, cy); this.chunks.set(k, c); }\n    return c || null;\n  }\n  nbr(c, ox, oy, create) {\n    if (ox === 0 && oy === 0) return c;\n    const j = (oy + 1) * 3 + ox + 1;\n    let n = c.nb[j];\n    if (n) return n;\n    n = this.getChunk(c.cx + ox, c.cy + oy, create);\n    if (n) c.nb[j] = n;\n    return n;\n  }\n  typeAt(x, y) { const c = this.getChunk(x >> 5, y >> 5, false); return c ? c.type[((y & 31) << 5) | (x & 31)] : 0; }\n  dirAt(x, y) { const c = this.getChunk(x >> 5, y >> 5, false); return c ? c.dir[((y & 31) << 5) | (x & 31)] : 0; }\n  stAt(x, y) { const c = this.getChunk(x >> 5, y >> 5, false); return c ? c.st[((y & 31) << 5) | (x & 31)] : 0; }\n  valAt(x, y) {\n    const c = this.getChunk(x >> 5, y >> 5, false); if (!c) return 0;\n    const i = ((y & 31) << 5) | (x & 31), v = c.st[i];\n    return v === Infinity ? c.bg.get(i) : v;\n  }\n  putBig(c, i, b) {\n    if (b > MAXSB) {\n      if (c.st[i] !== Infinity) { this.bigN++; c.st[i] = Infinity; }\n      if (!c.bg) c.bg = new Map();\n      c.bg.set(i, b);\n    } else {\n      if (c.st[i] === Infinity) { this.bigN--; c.bg.delete(i); }\n      c.st[i] = Number(b);\n    }\n  }\n\n  touch(c, i) {\n    if (PUSH[c.type[i]] && c.st[i] > 0 && c.mark[i] !== this.curGen) {\n      c.mark[i] = this.curGen; this.curC.push(c); this.curI.push(i);\n    }\n  }\n  setType(x, y, t, d) {\n    this.dropHist();\n    const c = this.getChunk(x >> 5, y >> 5, t !== 0);\n    if (!c) return;\n    const i = ((y & 31) << 5) | (x & 31);\n    const old = c.type[i];\n    if (isSrcT(old)) c.srcN--;\n    if (isSrcT(t)) c.srcN++;\n    if (isSrcT(old) || isSrcT(t)) this.srcDirty = true;\n    c.type[i] = t; c.ver = ++this.vc; this.mods++;\n    c.dir[i] = DIRECTIONAL[t] ? (d & (VARIANT[t] ? 7 : 3)) : 0;\n    this.touch(c, i);\n  }\n  setStones(x, y, s) {\n    this.dropHist();\n    let big = null;\n    s = normSt(s);\n    if (typeof s === 'bigint') { big = s; s = 0; }\n    const c = this.getChunk(x >> 5, y >> 5, big !== null || s > 0);\n    if (!c) return;\n    const i = ((y & 31) << 5) | (x & 31);\n    if (big !== null) this.putBig(c, i, big);\n    else { if (c.st[i] === Infinity) { this.bigN--; c.bg.delete(i); } c.st[i] = s; }\n    c.ver = ++this.vc; this.mods++;\n    this.touch(c, i);\n  }\n  setCell(x, y, t, d, s) { this.setType(x, y, t, d); this.setStones(x, y, s); }\n\n  clear() {\n    this.dropHist();\n    this.chunks.clear(); this.tick = 0; this.mods++; this.bigN = 0;\n    this.curC = []; this.curI = []; this.curGen = 1; this.nextC = []; this.nextI = [];\n    this.srcC = []; this.srcI = []; this.srcDirty = false;\n  }\n\n  pushOp(c, i, v) {\n    const n = this.opN;\n    this.opC[n] = c; this.opI[n] = i; this.opD[n] = v; this.opN = n + 1;\n  }\n  addOp(c, i, dx, dy, v) {\n    let x = (i & 31) + dx, y = (i >> 5) + dy, t = c;\n    if (x < 0 || x > 31 || y < 0 || y > 31) {\n      t = this.nbr(c, x >> 5, y >> 5, true);\n      if (!t) return;\n      x &= 31; y &= 31;\n    }\n    const ti = (y << 5) | x;\n    if (t.type[ti] === 11) return;\n    this.pushOp(t, ti, v);\n  }\n  addBig(c, i, dx, dy, v) {\n    if (v === 0n) return;\n    let x = (i & 31) + dx, y = (i >> 5) + dy, t = c;\n    if (x < 0 || x > 31 || y < 0 || y > 31) {\n      t = this.nbr(c, x >> 5, y >> 5, true);\n      if (!t) return;\n      x &= 31; y &= 31;\n    }\n    const ti = (y << 5) | x;\n    if (t.type[ti] === 11) return;\n    const n = this.bopN;\n    this.bopC[n] = t; this.bopI[n] = ti; this.bopV[n] = v; this.bopN = n + 1;\n  }\n  pushBig(c, i, v) { const n = this.bopN; this.bopC[n] = c; this.bopI[n] = i; this.bopV[n] = v; this.bopN = n + 1; }\n  readBig(c, i, dx, dy) {\n    let x = (i & 31) + dx, y = (i >> 5) + dy, t = c;\n    if (x < 0 || x > 31 || y < 0 || y > 31) {\n      t = this.nbr(c, x >> 5, y >> 5, false);\n      if (!t) return 0;\n      x &= 31; y &= 31;\n    }\n    const ti = (y << 5) | x;\n    if (t.type[ti] === 11) return 0;\n    const v = t.st[ti];\n    return v === Infinity ? t.bg.get(ti) : v;\n  }\n  isqrtB(n) {\n    if (n < 2n) return n;\n    let x = 1n << BigInt((n.toString(2).length + 1) >> 1);\n    for (;;) { const y = (x + n / x) >> 1n; if (y >= x) return x; x = y; }\n  }\n  binomB(n) {\n    const u1 = (this.next() + 1) / 4294967297, u2 = this.next() / 4294967296;\n    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283185307179586 * u2);\n    const zz = BigInt(Math.round(z * 1000000));\n    let k = n / 2n + zz * this.isqrtB(n) / 2000000n;\n    if (k < 0n) k = 0n; if (k > n) k = n;\n    return k;\n  }\n  bigCell(c, i, t, d) {\n    const b = c.bg.get(i);\n    switch (t) {\n      case 1: this.pushBig(c, i, -b); this.addBig(c, i, DX[d], DY[d], b); break;\n      case 8: this.pushBig(c, i, -b); this.addOp(c, i, DX[d], DY[d], 1); break;\n      case 9: { this.pushBig(c, i, -b); this.addBig(c, i, DX[d], DY[d], this.binomB(b)); break; }\n      case 2: this.pushBig(c, i, -b); break;\n      case 3: {\n        const dd = d & 3, flip = d >> 2;\n        const f = this.readBig(c, i, DX[dd], DY[dd]);\n        const o = ((b > f) !== (flip === 1)) ? (dd + 1) & 3 : (dd + 3) & 3;\n        this.pushBig(c, i, -b); this.addBig(c, i, DX[o], DY[o], b); break;\n      }\n      case 4: {\n        this.pushBig(c, i, -b);\n        const v = b - 1n, l = (d + 3) & 3, r = (d + 1) & 3;\n        this.addBig(c, i, DX[l], DY[l], v); this.addBig(c, i, DX[d], DY[d], v); this.addBig(c, i, DX[r], DY[r], v);\n        break;\n      }\n      case 5: this.pushBig(c, i, -b); this.addBig(c, i, DX[d] * 2, DY[d] * 2, b); break;\n      case 7: { const dd = d & 3; this.pushBig(c, i, -b); this.addBig(c, i, DX[dd], DY[dd], b); break; }\n      case 12: {\n        const dd = d & 3, f = this.readBig(c, i, DX[dd], DY[dd]);\n        const rr = (dd + 1 + (d >> 2) * 2) & 3, ll = (dd + 3 - (d >> 2) * 2) & 3;\n        this.pushBig(c, i, -b);\n        if (f > 0) {\n          const fb = typeof f === 'bigint' ? f : BigInt(f), q = b / fb, r = b - q * fb;\n          this.addBig(c, i, DX[rr], DY[rr], q); this.addBig(c, i, DX[ll], DY[ll], r);\n        } else this.addBig(c, i, DX[ll], DY[ll], b);\n        break;\n      }\n    }\n  }\n  applyBig(ng, nc, ni, vc) {\n    const oc = this.bopC, oi = this.bopI, ov = this.bopV, m = this.bopN;\n    for (let k = 0; k < m; k++) {\n      const c = oc[k], i = oi[k], v = ov[k];\n      const o = c.st[i];\n      this.putBig(c, i, (o === Infinity ? c.bg.get(i) : BigInt(o)) + v);\n      c.ver = vc;\n      if (v > 0n && PUSH[c.type[i]] && c.mark[i] !== ng) { c.mark[i] = ng; nc.push(c); ni.push(i); }\n    }\n    for (let k = 0; k < m; k++) { oc[k] = null; ov[k] = 0n; }\n    this.bopN = 0;\n  }\n  next() { let x = this.rng | 0; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.rng = x; return x >>> 0; }\n  binom(n) {\n    if (n <= 64) { let k = 0; for (let j = 0; j < n; j++) if (this.next() >>> 31) k++; return k; }\n    const u1 = (this.next() + 1) / 4294967297, u2 = this.next() / 4294967296;\n    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283185307179586 * u2);\n    return Math.max(0, Math.min(n, Math.round(n / 2 + z * Math.sqrt(n) / 2)));\n  }\n  readSt(c, i, dx, dy) {\n    let x = (i & 31) + dx, y = (i >> 5) + dy, t = c;\n    if (x < 0 || x > 31 || y < 0 || y > 31) {\n      t = this.nbr(c, x >> 5, y >> 5, false);\n      if (!t) return 0;\n      x &= 31; y &= 31;\n    }\n    const ti = (y << 5) | x;\n    return t.type[ti] === 11 ? 0 : t.st[ti];\n  }\n  rebuildSrc() {\n    this.srcC = []; this.srcI = [];\n    for (const c of this.chunks.values()) {\n      if (c.srcN <= 0) continue;\n      for (let i = 0; i < N; i++) if (isSrcT(c.type[i])) { this.srcC.push(c); this.srcI.push(i); }\n    }\n    this.srcDirty = false;\n  }\n\n  step() { this.redoN = 0; return this.stepCore(); }\n  undoTick() {\n    if (!this.hist.length) return false;\n    const r = this.hist.pop(); this.recCount -= r.c.length;\n    for (let k = r.c.length - 1; k >= 0; k--) { r.c[k].st[r.i[k]] = r.v[k]; r.c[k].ver = ++this.vc; }\n    this.rng = r.rng; this.tick--; this.mods++;\n    this.curC = r.actC; this.curI = r.actI; this.curGen++;\n    for (let k = 0; k < this.curC.length; k++) this.curC[k].mark[this.curI[k]] = this.curGen;\n    this.redoN++; return true;\n  }\n  redoTick() { if (!this.redoN) return false; const n = this.redoN; this.stepCore(); this.redoN = n - 1; return true; }\n  stepCore() {\n    if (this.srcDirty) this.rebuildSrc();\n    const C = this.curC, I = this.curI, n = C.length;\n    const rec = this.recOn && this.bigN === 0 ? { c: null, i: null, v: null, actC: C.slice(), actI: I.slice(), rng: this.rng } : null;\n    const need = n * 4 + this.srcC.length * 2 + 16;\n    if (this.opI.length < need) { const sz = Math.max(need, this.opI.length * 2); this.opI = new Int32Array(sz); this.opD = new Float64Array(sz); }\n    this.opN = 0;\n    for (let k = 0; k < n; k++) {\n      const c = C[k], i = I[k], s = c.st[i];\n      if (s <= 0) continue;\n      const t = c.type[i], d = c.dir[i];\n      if (s === Infinity) { this.bigCell(c, i, t, d); continue; }\n      switch (t) {\n        case 1:\n          this.pushOp(c, i, -s); this.addOp(c, i, DX[d], DY[d], s); break;\n        case 8:\n          this.pushOp(c, i, -s); this.addOp(c, i, DX[d], DY[d], 1); break;\n        case 9: {\n          this.pushOp(c, i, -s);\n          const k = this.binom(s);\n          if (k > 0) this.addOp(c, i, DX[d], DY[d], k);\n          break;\n        }\n        case 2:\n          this.pushOp(c, i, -s); break;\n        case 3: {\n          const dd = d & 3, flip = d >> 2;\n          const f = this.readSt(c, i, DX[dd], DY[dd]);\n          const o = ((s > f) !== (flip === 1)) ? (dd + 1) & 3 : (dd + 3) & 3;\n          this.pushOp(c, i, -s); this.addOp(c, i, DX[o], DY[o], s); break;\n        }\n        case 4: {\n          this.pushOp(c, i, -s);\n          const v = s - 1;\n          if (v > 0) {\n            const l = (d + 3) & 3, r = (d + 1) & 3;\n            this.addOp(c, i, DX[l], DY[l], v);\n            this.addOp(c, i, DX[d], DY[d], v);\n            this.addOp(c, i, DX[r], DY[r], v);\n          }\n          break;\n        }\n        case 5:\n          this.pushOp(c, i, -s); this.addOp(c, i, DX[d] * 2, DY[d] * 2, s); break;\n        case 7: {\n          const dd = d & 3; this.pushOp(c, i, -s); this.addOp(c, i, DX[dd], DY[dd], s); break;\n        }\n        case 12: {\n          const dd = d & 3, f = this.readSt(c, i, DX[dd], DY[dd]);\n          const rr = (dd + 1 + (d >> 2) * 2) & 3, ll = (dd + 3 - (d >> 2) * 2) & 3;\n          this.pushOp(c, i, -s);\n          if (f > 0 && f < Infinity) {\n            const q = Math.floor(s / f), r = s - q * f;\n            if (q > 0) this.addOp(c, i, DX[rr], DY[rr], q);\n            if (r > 0) this.addOp(c, i, DX[ll], DY[ll], r);\n          } else this.addOp(c, i, DX[ll], DY[ll], s);\n          break;\n        }\n      }\n    }\n    const sc = this.srcC, si = this.srcI;\n    for (let k = 0; k < sc.length; k++) {\n      const q = sc[k], qi = si[k];\n      if (q.type[qi] === 6) { const s6 = q.st[qi]; if (s6 === Infinity) this.pushBig(q, qi, -q.bg.get(qi)); else if (s6 > 0) this.pushOp(q, qi, -s6); { const sd = q.dir[qi] & 3; this.addOp(q, qi, DX[sd], DY[sd], 1); } }\n      else if (q.dir[qi] & 4) { const d = q.dir[qi] & 3; this.addOp(q, qi, DX[d], DY[d], 1); }\n    }\n    const ng = this.curGen + 1, nc = this.nextC, ni = this.nextI;\n    nc.length = 0; ni.length = 0;\n    const oc = this.opC, oi = this.opI, od = this.opD, m = this.opN, trk = this.track, dg = this.dgen;\n    let rc = null, ri = null, rv = null;\n    if (rec) { rc = new Array(m); ri = oi.slice(0, m); rv = new Float64Array(m); rec.c = rc; rec.i = ri; rec.v = rv; }\n    const vc = ++this.vc, ov = [];\n    for (let k = 0; k < m; k++) {\n      const c = oc[k], i = oi[k], dv = od[k], st = c.st;\n      if (rec) { rc[k] = c; rv[k] = st[i]; }\n      if (trk && c.dg !== dg) { c.dg = dg; (c.sh || (c.sh = new Float64Array(N))).set(st); trk.push(c); }\n      const o = st[i], v = o + dv; st[i] = v; c.ver = vc;\n      if (v > MAXS) ov.push(c, i, o, dv);\n      if (dv > 0 && PUSH[c.type[i]] && c.mark[i] !== ng) { c.mark[i] = ng; nc.push(c); ni.push(i); }\n    }\n    if (ov.length) {\n      if (this.noBig) this.ovf = true;\n      else for (let k = 0; k < ov.length; k += 4) {\n        const c = ov[k], i = ov[k + 1], o = ov[k + 2];\n        if (o === Infinity) c.bg.set(i, c.bg.get(i) + BigInt(ov[k + 3]));\n        else if (c.st[i] !== Infinity) this.putBig(c, i, BigInt(c.st[i]));\n      }\n    }\n    if (this.bopN) this.applyBig(ng, nc, ni, vc);\n    this.curC = nc; this.curI = ni; this.nextC = C; this.nextI = I; this.curGen = ng;\n    this.tick++; this.mods++;\n    if (this.bigN > 0 && !this.noBig) { this.dropHist(); }\n    else if (rec) {\n      this.hist.push(rec); this.recCount += rec.c.length;\n      let drop = 0;\n      while (this.recCount > this.recMax && drop < this.hist.length - 1) this.recCount -= this.hist[drop++].c.length;\n      if (drop) this.hist.splice(0, drop);\n    }\n    return m;\n  }\n\n  prune() {\n    for (const [k, c] of this.chunks) if (c.isEmpty()) this.chunks.delete(k);\n    for (const c of this.chunks.values()) c.nb.fill(null);\n  }\n  toData(share) {\n    this.prune();\n    const chunks = [];\n    for (const c of this.chunks.values()) {\n      chunks.push(share ? { cx: c.cx, cy: c.cy, type: c.type, dir: c.dir, st: c.st, bg: c.bg && c.bg.size ? c.bg : null } : { cx: c.cx, cy: c.cy, type: c.type.slice(), dir: c.dir.slice(), st: c.st.slice(), bg: c.bg && c.bg.size ? new Map(c.bg) : null });\n    }\n    return { chunks, tick: this.tick, rng: this.rng };\n  }\n  fromData(data) {\n    this.clear();\n    this.tick = data.tick || 0; this.rng = data.rng || 123456789;\n    for (const d of data.chunks) {\n      const c = this.getChunk(d.cx, d.cy, true);\n      c.type.set(d.type); c.dir.set(d.dir); c.st.set(d.st);\n      for (let i = 0; i < N; i++) {\n        if (isSrcT(c.type[i])) c.srcN++;\n        const v = c.st[i];\n        if (v === Infinity) {\n          const b = d.bg && d.bg.get(i);\n          c.st[i] = 0;\n          if (b) this.putBig(c, i, b);\n        } else if (v > MAXS) { c.st[i] = 0; this.putBig(c, i, BigInt(v)); }\n      }\n    }\n    this.srcDirty = true;\n    for (const c of this.chunks.values()) for (let i = 0; i < N; i++) this.touch(c, i);\n  }\n  rebuildActive() {\n    this.curGen++; this.curC = []; this.curI = []; this.nextC = []; this.nextI = [];\n    for (const c of this.chunks.values()) for (let i = 0; i < N; i++) this.touch(c, i);\n  }\n  cellCount() {\n    let n = 0;\n    for (const c of this.chunks.values()) for (let i = 0; i < N; i++) if (c.type[i] !== 0 || c.st[i] > 0) n++;\n    return n;\n  }\n}\nfunction isSrcT(t) { return t === 6 || t === 10; }\n\n\n\nconst FLAT_MAX = 24e6;\nconst FPUSH = new Uint8Array(256);\nfor (let i = 0; i < PUSH.length; i++) FPUSH[i] = PUSH[i];\n\nconst DXs = [0, 1, 0, -1], DYs = [-1, 0, 1, 0];\nfunction fTg(NB, id, dx, dy) {\n  const i = id & 1023, x = (i & 31) + dx, y = (i >> 5) + dy;\n  if (((x | y) & -32) === 0) return (id & -1024) | (y << 5) | x;\n  return (NB[(id >> 10) * 9 + ((y >> 5) + 1) * 3 + (x >> 5) + 1] << 10) | ((y & 31) << 5) | (x & 31);\n}\n\nclass FlatSim {\n  static compile(world) {\n    const KEY = (cx, cy) => (cx + 33554432) * 67108864 + (cy + 33554432);\n    const real = [], map = new Map();\n    for (const c of world.chunks.values()) { map.set(KEY(c.cx, c.cy), real.length); real.push(c); }\n    if (!real.length) return null;\n    const cxs = real.map(c => c.cx), cys = real.map(c => c.cy);\n    for (let k = 0, n = real.length; k < n; k++) {\n      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {\n        const key = KEY(cxs[k] + dx, cys[k] + dy);\n        if (!map.has(key)) { map.set(key, cxs.length); cxs.push(cxs[k] + dx); cys.push(cys[k] + dy); }\n      }\n      if (cxs.length * 1024 > FLAT_MAX) return null;\n    }\n    const slots = cxs.length, total = slots * 1024, f = new FlatSim();\n    f.CX = Int32Array.from(cxs); f.CY = Int32Array.from(cys);\n    const NB = f.NB = new Int32Array(slots * 9).fill(-1);\n    for (let k = 0; k < slots; k++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {\n      const q = map.get(KEY(cxs[k] + dx, cys[k] + dy));\n      if (q !== undefined) NB[k * 9 + (dy + 1) * 3 + dx + 1] = q;\n    }\n    const buf = new ArrayBuffer(total * 16); f.F = new Float64Array(buf); f.U = new Uint32Array(buf);\n    const U = f.U, F = f.F;\n    for (let k = 0; k < real.length; k++) {\n      const c = real[k], base = k * 1024;\n      for (let i = 0; i < 1024; i++) { F[(base + i) << 1] = c.st[i]; U[((base + i) << 2) + 2] = c.type[i] | (c.dir[i] << 8); }\n    }\n    f.SH = new Float64Array(total); for (let id = 0; id < total; id++) f.SH[id] = F[id << 1];\n    f.win = new Int32Array(1 << 20); f.wn = 0; f.xs = new Int32Array(4096); f.xn = 0;\n    f.real = real.length; f.slots = slots;\n    const src = [], cur = [];\n    for (let id = 0, e = real.length * 1024; id < e; id++) {\n      const t = U[(id << 2) + 2] & 255;\n      if (t === 6 || t === 10) src.push(id);\n      if (FPUSH[t] && F[id << 1] > 0) cur.push(id);\n    }\n    f.src = Int32Array.from(src);\n    f.cur = Int32Array.from(cur); f.n = cur.length;\n    f.nxt = new Int32Array(Math.max(1024, cur.length * 2));\n    f.opId = new Int32Array(1024); f.opD = new Float64Array(1024);\n    f.gen = 1; f.tick = world.tick; f.rng = world.rng;\n    for (const id of cur) U[(id << 2) + 3] = f.gen;\n    f.worldChunks = real;\n    return f;\n  }\n\n  next() { let x = this.rng | 0; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.rng = x; return x >>> 0; }\n  binom(n) {\n    if (n <= 64) { let k = 0; for (let j = 0; j < n; j++) if (this.next() >>> 31) k++; return k; }\n    const u1 = (this.next() + 1) / 4294967297, u2 = this.next() / 4294967296;\n    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283185307179586 * u2);\n    return Math.max(0, Math.min(n, Math.round(n / 2 + z * Math.sqrt(n) / 2)));\n  }\n\n  step() {\n    const F = this.F, U = this.U, NB = this.NB, cur = this.cur, n = this.n, src = this.src;\n    const need = n * 4 + src.length * 2 + 16;\n    if (this.opId.length < need) { const sz = Math.max(need, this.opId.length * 2); this.opId = new Int32Array(sz); this.opD = new Float64Array(sz); }\n    const oi = this.opId, od = this.opD;\n    let m = 0;\n    this.addWin(cur, n); this.addWin(src, src.length);\n    for (let k = 0; k < n; k++) {\n      const id = cur[k], s = F[id << 1];\n      if (s <= 0) continue;\n      const meta = U[(id << 2) + 2], t = meta & 255, d = meta >>> 8;\n      switch (t) {\n        case 1: {\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[d], DYs[d]);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; }\n          break;\n        }\n        case 7: {\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[d & 3], DYs[d & 3]);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; }\n          break;\n        }\n        case 5: {\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[d] * 2, DYs[d] * 2);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; }\n          break;\n        }\n        case 2:\n          oi[m] = id; od[m++] = -s;\n          break;\n        case 8: {\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[d], DYs[d]);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = 1; }\n          break;\n        }\n        case 9: {\n          oi[m] = id; od[m++] = -s;\n          const q = this.binom(s);\n          if (q > 0) { const g = fTg(NB, id, DXs[d], DYs[d]); if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = q; } }\n          break;\n        }\n        case 3: {\n          const dd = d & 3, rg = fTg(NB, id, DXs[dd], DYs[dd]), f = (U[(rg << 2) + 2] & 255) === 11 ? 0 : F[rg << 1];\n          const o = ((s > f) !== ((d >> 2) === 1)) ? (dd + 1) & 3 : (dd + 3) & 3;\n          oi[m] = id; od[m++] = -s;\n          const g = fTg(NB, id, DXs[o], DYs[o]);\n          if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; }\n          break;\n        }\n        case 4: {\n          oi[m] = id; od[m++] = -s;\n          const v = s - 1;\n          if (v > 0) {\n            let g = fTg(NB, id, DXs[(d + 3) & 3], DYs[(d + 3) & 3]);\n            if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = v; }\n            g = fTg(NB, id, DXs[d], DYs[d]);\n            if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = v; }\n            g = fTg(NB, id, DXs[(d + 1) & 3], DYs[(d + 1) & 3]);\n            if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = v; }\n          }\n          break;\n        }\n        case 12: {\n          const dd = d & 3, rg = fTg(NB, id, DXs[dd], DYs[dd]), f = (U[(rg << 2) + 2] & 255) === 11 ? 0 : F[rg << 1];\n          const rr = (dd + 1 + (d >> 2) * 2) & 3, ll = (dd + 3 - (d >> 2) * 2) & 3;\n          oi[m] = id; od[m++] = -s;\n          if (f > 0) {\n            const q = Math.floor(s / f), r = s - q * f;\n            if (q > 0) { const g = fTg(NB, id, DXs[rr], DYs[rr]); if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = q; } }\n            if (r > 0) { const g = fTg(NB, id, DXs[ll], DYs[ll]); if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = r; } }\n          } else { const g = fTg(NB, id, DXs[ll], DYs[ll]); if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = s; } }\n          break;\n        }\n      }\n    }\n    for (let k = 0; k < src.length; k++) {\n      const id = src[k], meta = U[(id << 2) + 2];\n      if ((meta & 255) === 6) {\n        const s6 = F[id << 1];\n        if (s6 > 0) { oi[m] = id; od[m++] = -s6; }\n        const g = fTg(NB, id, DXs[(meta >>> 8) & 3], DYs[(meta >>> 8) & 3]);\n        if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = 1; }\n      } else if ((meta >>> 8) & 4) {\n        const g = fTg(NB, id, DXs[(meta >>> 8) & 3], DYs[(meta >>> 8) & 3]);\n        if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = 1; }\n      }\n    }\n    const ng = this.gen + 1;\n    if (this.nxt.length < m + 16) this.nxt = new Int32Array(Math.max(m + 16, this.nxt.length * 2));\n    const nxt = this.nxt;\n    let nn = 0, ov = null;\n    for (let k = 0; k < m; k++) {\n      const id = oi[k], dv = od[k], v = F[id << 1] + dv;\n      F[id << 1] = v;\n      if (v > MAXS) ov = true;\n      if (dv > 0) {\n        if (FPUSH[U[(id << 2) + 2] & 255] !== 0) { if (U[(id << 2) + 3] !== ng) { U[(id << 2) + 3] = ng; nxt[nn++] = id; } }\n        else { if (this.xn === this.xs.length) this.growX(); this.xs[this.xn++] = id; }\n      }\n    }\n    if (ov) this.ovf = true;\n    this.nxt = cur; this.cur = nxt; this.n = nn; this.gen = ng; this.tick++;\n    return true;\n  }\n\n  addWin(a, n) {\n    if (this.wn + n > this.win.length) { const w2 = new Int32Array(Math.max(this.win.length * 2, this.wn + n)); w2.set(this.win.subarray(0, this.wn)); this.win = w2; }\n    this.win.set(a.subarray(0, n), this.wn); this.wn += n;\n  }\n  growX() { const x = new Int32Array(this.xs.length * 2); x.set(this.xs); this.xs = x; }\n  emit(list, n, out) {\n    const F = this.F, SH = this.SH, CX = this.CX, CY = this.CY;\n    for (let k = 0; k < n; k++) {\n      const id = list[k], v = F[id << 1];\n      if (v === SH[id]) continue;\n      SH[id] = v;\n      if (out.n === out.cap) out.grow();\n      const q = out.n++, sl = id >> 10;\n      out.cx[q] = CX[sl]; out.cy[q] = CY[sl]; out.idx[q] = id & 1023; out.val[q] = v;\n    }\n  }\n  collect(out) {\n    this.emit(this.win, this.wn, out); this.emit(this.cur, this.n, out); this.emit(this.xs, this.xn, out);\n    this.wn = 0; this.xn = 0;\n    if (this.win.length > (1 << 24)) this.win = new Int32Array(1 << 20);\n  }\n\n  writeBack(world) {\n    const F = this.F, CX = this.CX, CY = this.CY;\n    for (let sl = 0; sl < this.slots; sl++) {\n      let c = sl < this.real ? this.worldChunks[sl] : null;\n      for (let i = 0; i < 1024; i++) {\n        const v = F[((sl << 10) + i) << 1];\n        if (v === 0 && !c) continue;\n        if (!c) { c = world.getChunk(CX[sl], CY[sl], true); if (!c) break; }\n        c.st[i] = v;\n      }\n    }\n    world.tick = this.tick; world.rng = this.rng; world.srcDirty = true;\n    world.rebuildActive();\n  }\n}\n\n";
 
 
-const APP_VERSION = 'Pebble Automaton 1.0.0', APP_BUILD = '2026-11-28';
+const APP_VERSION = 'Pebble Automaton 1.0.0', APP_BUILD = '2026-12-03';
 
 const ERRLOG = [];
 function noteError(msg, where) { ERRLOG.push({ t: new Date().toISOString(), msg: String(msg).slice(0, 400), where: where || '' }); if (ERRLOG.length > 5) ERRLOG.shift(); }
@@ -10301,7 +10333,7 @@ async function doImport(text, target) {
     const r = await importWorld(text);
     if (target === 'plan') { await Store.savePlan(planFromData(r.name, r.data)); msg.textContent = s.bpImported; $('bpImportText').value = ''; renderPlans(); }
     else { const w = new World(); w.fromData(r.data); await createAndOpen(r.name || s.newWorld, w, r.desc); }
-  } catch (err) { msg.textContent = s.failed + err.message; }
+  } catch (err) { msg.textContent = s.badCode; }
 }
 const tutProgress = () => { try { return Math.max(0, +localStorage.getItem('pebble-tut') || 0); } catch (e) { return 0; } };
 function startTutorial(from) { const i = typeof from === 'number' ? Math.min(from, LESSONS.length - 1) : 0; openEditor(new World(), null, null, { i }); loadLesson(i); }
@@ -10549,6 +10581,8 @@ async function boot() {
   buildPosModels(); buildListSettings(); applyLayout(); cfgIoBind();
   document.addEventListener('click', () => document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open')));
   $('radBtn').hidden = !RADIAL_ON; $('goLibrary').hidden = !LIBRARY_ON; document.querySelector('.tab[data-tab=rad]').hidden = !RADIAL_ON;
+  const noCopy = e => { const t = e.target; if (!t || !t.closest || !t.closest('input, textarea')) e.preventDefault(); };
+  for (const n of ['copy', 'cut', 'selectstart', 'dragstart']) document.addEventListener(n, noCopy);
   radBindSettings(); radInit(); segInit(); keysBind();
   document.querySelectorAll('#stSeg [data-st]').forEach(b => { b.onclick = () => { Cfg.stoneSize = +b.dataset.st; Cfg.save(); syncSettings(); need(); }; });
   $('dnAlpha').oninput = e => { Cfg.dispAlpha = +e.target.value / 100; Cfg.save(); syncSettings(); need(); };
