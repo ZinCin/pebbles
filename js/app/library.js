@@ -115,16 +115,17 @@ async function libUpdate(it, rec) {
   }
   libAddedPut(it.id, { v: it.version || 1, ref });
 }
+function libNorm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(); }
 async function renderLibrary() {
   const s = S(), box = $('libList');
   await libLoad();
   box.className = listClass(); box.style.setProperty('--cols', colsNow()); box.innerHTML = '';
   renderSortBar('libSort', renderLibrary);
   for (const b of $('libFilter').children) b.classList.toggle('on', b.dataset.f === LIB.filter);
-  const q = $('libSearch').value.trim().toLowerCase();
+  const qs = libNorm($('libSearch').value).split(' ').filter(Boolean), q = qs.length;
   let items = LIB.items.filter(it => LIB.filter === 'all' || (LIB.filter === 'plan') === (it.type === 'plan'));
   items = items.map(it => ({ it, name: libText(it.name), created: it.ts, modified: it.ts, cells: it.cells || 0 }));
-  if (q) items = items.filter(x => x.name.toLowerCase().includes(q));
+  if (q) items = items.filter(x => { const h = libNorm(x.name + ' ' + libText(x.it.desc) + ' ' + (x.it.author || '') + ' ' + (x.it.tags || []).join(' ')); return qs.every(w => h.includes(w)); });
   sortWorlds(items);
   if (!items.length) { box.appendChild(mk('div', 'empty', q ? s.nothingFound : s.libEmpty)); return; }
   const added = libAddedGet();

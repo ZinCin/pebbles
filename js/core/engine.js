@@ -339,7 +339,7 @@ class World {
     for (let k = 0; k < sc.length; k++) {
       const q = sc[k], qi = si[k];
       if (q.type[qi] === 6) { const s6 = q.st[qi]; if (s6 === Infinity) this.pushBig(q, qi, -q.bg.get(qi)); else if (s6 > 0) this.pushOp(q, qi, -s6); { const sd = q.dir[qi] & 3; this.addOp(q, qi, DX[sd], DY[sd], 1); } }
-      else if (q.dir[qi] & 4) { const d = q.dir[qi] & 3; this.addOp(q, qi, DX[d], DY[d], 1); }
+      else { const dv = q.dir[qi], d = (dv & 4) ? (dv & 3) : (dv + 2) & 3; this.addOp(q, qi, DX[d], DY[d], 1); }
     }
     const ng = this.curGen + 1, nc = this.nextC, ni = this.nextI;
     nc.length = 0; ni.length = 0;
@@ -582,8 +582,9 @@ class FlatSim {
         if (s6 > 0) { oi[m] = id; od[m++] = -s6; }
         const g = fTg(NB, id, DXs[(meta >>> 8) & 3], DYs[(meta >>> 8) & 3]);
         if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = 1; }
-      } else if ((meta >>> 8) & 4) {
-        const g = fTg(NB, id, DXs[(meta >>> 8) & 3], DYs[(meta >>> 8) & 3]);
+      } else {
+        const dv = meta >>> 8, dd = (dv & 4) ? (dv & 3) : (dv + 2) & 3;
+        const g = fTg(NB, id, DXs[dd], DYs[dd]);
         if ((U[(g << 2) + 2] & 255) !== 11) { oi[m] = g; od[m++] = 1; }
       }
     }

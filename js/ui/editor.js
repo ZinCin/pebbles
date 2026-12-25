@@ -86,7 +86,7 @@ function interact(x, y) {
 }
 function brushDir(x, y) {
   const b = E.brush;
-  return (DIRECTIONAL[b.t] ? (b.d & 3) | (b.t === 3 || b.t === 12 ? b.flip << 2 : 0) : 0) | (x !== undefined && E.world.dispAt(x, y) ? 8 : 0);
+  return (DIRECTIONAL[b.t] ? (b.d & 3) | (b.t === 3 || b.t === 12 ? b.flip << 2 : 0) : 0) | (b.t === 10 ? 4 : 0) | (x !== undefined && E.world.dispAt(x, y) ? 8 : 0);
 }
 function rotCell(d, step) { return (((d & 3) + step) & 3) | (d & 12); }
 
