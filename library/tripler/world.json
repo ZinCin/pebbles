@@ -1,0 +1,18 @@
+{
+  "type": "plan",
+  "name": {
+    "ru": "Утроитель",
+    "en": "Tripler"
+  },
+  "desc": {
+    "ru": "Дубликатор разводит поток на три ветви, которые снова сходятся в одной клетке: каждый камень, кроме одного, превращается в три.",
+    "en": "A Duplicator splits the stream into three branches that meet again in one cell: every pebble but one becomes three."
+  },
+  "author": "Pebble Automaton",
+  "date": "2026-11-22",
+  "tags": [
+    "demo",
+    "duplicator"
+  ],
+  "code": "OAKLqhhiQxmeuiAlRRMcmCzTCGihuMETvcdJsjSleSfPMDEsIrwCrJRTEYrdsOqvYw"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "world",
+  "name": {
+    "ru": "Бегущие огни",
+    "en": "Chasing lights"
+  },
+  "desc": {
+    "ru": "Три камня бегут по кольцу из проводников и дисплеев. Кнопка внутри бросает камень вперёд.",
+    "en": "Three pebbles run around a ring of wires and displays. The button inside throws a pebble forward."
+  },
+  "author": "Pebble Automaton",
+  "date": "2026-11-22",
+  "tags": [
+    "demo"
+  ],
+  "code": "dAOKxSaGVyvJDUicvZTRjhggqlHSAYQadLozwSLQbBvfYLOYzprQVSZQSwSNLOgvxcXDMDPdoveHXSGXEDsEsSzpyUyZzdYcNFnBeKvmmpAvkHuijYMmMCwsDDQIqAihFRtHYfZMLgYdrAEfiZTaPbuWHGfSVZMMxVcbxgFGqWLEXBHrblPalBEdAAAKAkOEKMylldwcsiSNVxNSULZmYeNkGXnUqW"
+}

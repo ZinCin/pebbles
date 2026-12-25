@@ -1,0 +1,25 @@
+{
+  "type": "world",
+  "name": {
+    "ru": "Пример папки мира",
+    "en": "World folder example",
+    "uk": "Приклад теки світу",
+    "be": "Прыклад каталога свету",
+    "fr": "Exemple de dossier de monde",
+    "es": "Ejemplo de carpeta de mundo",
+    "de": "Beispiel für einen Weltordner",
+    "zh": "世界文件夹示例",
+    "ja": "ワールドフォルダの例"
+  },
+  "desc": {
+    "ru": "Тестовый мир: папка library/example-counter с одним файлом world.json. Удалите папку, и мир исчезнет из библиотеки.",
+    "en": "A test world: the library/example-counter folder with a single world.json file. Delete the folder and the world disappears from the library."
+  },
+  "author": "Pebble Automaton",
+  "date": "2026-12-21",
+  "version": 1,
+  "tags": [
+    "demo"
+  ],
+  "code": "cAKLqoFLFSWSrAUBSXjSVbXbTIisMeAKKWzIQBTYiYbUYCACdKmBBFDGrHjWtWAnsUdVIPKfXPphOYflmljEEw"
+}
