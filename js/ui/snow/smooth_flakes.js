@@ -13,27 +13,20 @@ function smfSprites(dark) {
     const c = document.createElement('canvas'); c.width = c.height = sz * 3;
     const x = c.getContext('2d'); x.scale(3, 3); x.translate(sz / 2, sz / 2); fn(x, sz / 2); return c;
   };
-  const dot = make(10, (x, r) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(' + col + ',1)'); g.addColorStop(0.45, 'rgba(' + col + ',0.9)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 6.2832); x.fill(); });
-  const soft = make(20, (x, r) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(' + col + ',0.75)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 6.2832); x.fill(); });
-  const star = make(24, (x, r) => {
-    x.strokeStyle = 'rgba(' + col + ',0.95)'; x.lineWidth = 1.15; x.lineCap = 'round';
-    for (let k = 0; k < 6; k++) {
-      x.save(); x.rotate(k * Math.PI / 3);
-      x.beginPath(); x.moveTo(0, 0); x.lineTo(r * 0.86, 0);
-      x.moveTo(r * 0.5, 0); x.lineTo(r * 0.72, r * 0.2); x.moveTo(r * 0.5, 0); x.lineTo(r * 0.72, -r * 0.2);
-      x.stroke(); x.restore();
+  const rnd = (() => { let q = 7; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();
+  const clump = (n, spread, rr, al) => make(24, (x, r) => {
+    for (let k = 0; k < n; k++) {
+      const a = rnd() * 6.2832, d = rnd() * spread * r, cr = r * rr * (0.55 + rnd() * 0.45), cx = Math.cos(a) * d, cy = Math.sin(a) * d * (0.7 + rnd() * 0.3);
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, cr);
+      g.addColorStop(0, 'rgba(' + col + ',' + al + ')'); g.addColorStop(0.65, 'rgba(' + col + ',' + al * 0.8 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, cr, 0, 6.2832); x.fill();
     }
   });
-  const hex = make(20, (x, r) => {
-    x.strokeStyle = 'rgba(' + col + ',0.9)'; x.lineWidth = 1.1; x.lineJoin = 'round';
-    x.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; x.lineTo(Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7); } x.closePath(); x.stroke();
-    x.fillStyle = 'rgba(' + col + ',0.35)'; x.fill();
-    x.beginPath(); x.arc(0, 0, r * 0.12, 0, 6.2832); x.fillStyle = 'rgba(' + col + ',1)'; x.fill();
-  });
-  const needle = make(20, (x, r) => {
-    x.strokeStyle = 'rgba(' + col + ',0.9)'; x.lineWidth = 1.2; x.lineCap = 'round';
-    x.beginPath(); x.moveTo(-r * 0.6, 0); x.lineTo(r * 0.6, 0); x.moveTo(0, -r * 0.6); x.lineTo(0, r * 0.6); x.stroke();
-  });
+  const dot = clump(3, 0.3, 0.55, 1);
+  const soft = make(24, (x, r) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(' + col + ',0.7)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 6.2832); x.fill(); });
+  const star = clump(5, 0.45, 0.5, 0.95);
+  const hex = clump(4, 0.38, 0.55, 0.95);
+  const needle = clump(6, 0.55, 0.42, 0.9);
   return [dot, soft, star, hex, needle];
 }
 function smfMake(x, y, amb) {
