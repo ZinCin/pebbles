@@ -403,7 +403,7 @@ function onKeyDown(e0) {
     case 'KeyX': doCut(); return;
     case 'KeyV': doPaste(); return;
     case 'KeyC': if (E.sel) copySel(); else pickTool(MISC_TOOLS[0]); return;
-    case 'KeyT': pickTool(MISC_TOOLS[1]); return;
+    case 'KeyT': if (shiftOf(e)) { if (!E.sel) toast(S().noSel); else openNum('tile'); } else pickTool(MISC_TOOLS[1]); return;
     case 'KeyI': pickTool(MISC_TOOLS[2]); return;
     case 'KeyM': openNum('stones'); return;
     case 'KeyN': openNum('ticks'); return;

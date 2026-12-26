@@ -164,7 +164,7 @@ STR.be = {
   selDelete: 'Выдаліць (R)',
   selPlan: 'У схемы (Shift+B)',
   selNum: 'Колькасць камянёў (M)',
-  tileTip: 'Размножыць у сетку',
+  tileTip: 'Размножыць у сетку (Shift+T)',
   tileAsk: 'Колькі копій па гарызанталі і вертыкалі? Напрыклад 3x4. Адзін лік дае квадрат.',
   tileBig: 'Занадта шмат клетак. Абярыце менш копій.',
   hintsNone: [
@@ -203,6 +203,7 @@ STR.be = {
     ['R', 'выдаліць'],
     ['M', 'колькасць камянёў'],
     ['Shift+B', 'у схемы'],
+    ['Shift+T', 'размножыць вылучанае ў сетку'],
     ['E', 'зняць']
   ],
   hintsPaste: [
@@ -505,6 +506,7 @@ STR.be = {
   pvDesc: 'Прыклад апісання',
   pvTag: 'Папка ',
   viewCols: 'Слупкоў',
+  sqZoomL: 'Клеткі становяцца квадратамі пры памеры менш за',
   stoneAlphaL: 'Празрыстасць камянёў',
   folderExport: 'Экспарт тэчкі',
   folderEmptyExp: 'У тэчцы пакуль пуста',
@@ -682,7 +684,7 @@ STR.de = {
   selDelete: 'Entfernen (R)',
   selPlan: 'Zu Bauplänen (Umschalt+B)',
   selNum: 'Steinzahl (M)',
-  tileTip: 'In Raster vervielfältigen',
+  tileTip: 'In Raster vervielfältigen (Umschalt+T)',
   tileAsk: 'Wie viele Kopien nebeneinander und untereinander? Zum Beispiel 3x4. Eine Zahl ergibt ein Quadrat.',
   tileBig: 'Zu viele Zellen. Wähle weniger Kopien.',
   hintsNone: [
@@ -721,6 +723,7 @@ STR.de = {
     ['R', 'entfernen'],
     ['M', 'Steinzahl'],
     ['Umschalt+B', 'zu Bauplänen'],
+    ['Umschalt+T', 'Auswahl in Raster vervielfältigen'],
     ['E', 'abwählen']
   ],
   hintsPaste: [
@@ -1023,6 +1026,7 @@ STR.de = {
   pvDesc: 'Beispielbeschreibung',
   pvTag: 'Ordner ',
   viewCols: 'Spalten',
+  sqZoomL: 'Zellen werden Quadrate unterhalb der Größe',
   stoneAlphaL: 'Deckkraft der Steine',
   folderExport: 'Ordner exportieren',
   folderEmptyExp: 'Der Ordner ist leer',
@@ -1221,7 +1225,7 @@ STR.en = {
   selDelete: 'Delete (R)',
   selPlan: 'To blueprints (Shift+B)',
   selNum: 'Pebble count (M)',
-  tileTip: 'Tile into a grid',
+  tileTip: 'Tile into a grid (Shift+T)',
   tileAsk: 'How many copies across and down? For example 3x4. One number makes a square.',
   tileBig: 'Too many cells. Choose fewer copies.',
   hintsNone: [
@@ -1260,6 +1264,7 @@ STR.en = {
     ['R', 'delete'],
     ['M', 'pebble count'],
     ['Shift+B', 'to blueprints'],
+    ['Shift+T', 'tile the selection into a grid'],
     ['E', 'deselect']
   ],
   hintsPaste: [
@@ -1564,6 +1569,7 @@ STR.en = {
   pvDesc: 'Sample description',
   pvTag: 'Folder ',
   viewCols: 'Columns',
+  sqZoomL: 'Cells become squares below size',
   stoneAlphaL: 'Pebble opacity',
   folderExport: 'Export folder',
   folderEmptyExp: 'This folder is empty',
@@ -1739,7 +1745,7 @@ STR.es = {
   selDelete: 'Eliminar (R)',
   selPlan: 'A planos (Shift+B)',
   selNum: 'Núm. de piedras (M)',
-  tileTip: 'Duplicar en cuadrícula',
+  tileTip: 'Duplicar en cuadrícula (Shift+T)',
   tileAsk: '¿Cuántas copias a lo ancho y a lo alto? Por ejemplo 3x4. Un solo número da un cuadrado.',
   tileBig: 'Demasiadas celdas. Elige menos copias.',
   hintsNone: [
@@ -1778,6 +1784,7 @@ STR.es = {
     ['R', 'eliminar'],
     ['M', 'núm. de piedras'],
     ['Shift+B', 'a planos'],
+    ['Shift+T', 'duplicar la selección en cuadrícula'],
     ['E', 'deseleccionar']
   ],
   hintsPaste: [
@@ -2080,6 +2087,7 @@ STR.es = {
   pvDesc: 'Ejemplo de descripción',
   pvTag: 'Carpeta ',
   viewCols: 'Columnas',
+  sqZoomL: 'Las celdas pasan a cuadrados por debajo del tamaño',
   stoneAlphaL: 'Opacidad de piedras',
   folderExport: 'Exportar carpeta',
   folderEmptyExp: 'La carpeta está vacía',
@@ -2257,7 +2265,7 @@ STR.fr = {
   selDelete: 'Supprimer (R)',
   selPlan: 'Vers les plans (Shift+B)',
   selNum: 'Nb de cailloux (M)',
-  tileTip: 'Dupliquer en grille',
+  tileTip: 'Dupliquer en grille (Shift+T)',
   tileAsk: 'Combien de copies en largeur et en hauteur ? Par exemple 3x4. Un seul nombre donne un carré.',
   tileBig: 'Trop de cellules. Choisissez moins de copies.',
   hintsNone: [
@@ -2296,6 +2304,7 @@ STR.fr = {
     ['R', 'supprimer'],
     ['M', 'nb de cailloux'],
     ['Shift+B', 'vers les plans'],
+    ['Shift+T', 'dupliquer la sélection en grille'],
     ['E', 'désélectionner']
   ],
   hintsPaste: [
@@ -2598,6 +2607,7 @@ STR.fr = {
   pvDesc: 'Exemple de description',
   pvTag: 'Dossier ',
   viewCols: 'Colonnes',
+  sqZoomL: 'Les cellules deviennent des carrés sous la taille',
   stoneAlphaL: 'Opacité des cailloux',
   folderExport: 'Exporter le dossier',
   folderEmptyExp: 'Ce dossier est vide',
@@ -2775,7 +2785,7 @@ STR.ja = {
   selDelete: '削除 (R)',
   selPlan: 'ブループリントへ (Shift+B)',
   selNum: '石の数 (M)',
-  tileTip: 'グリッド状に複製',
+  tileTip: 'グリッド状に複製 (Shift+T)',
   tileAsk: '横と縦に何個ずつ複製しますか？例：3x4。数字が1つなら正方形になります。',
   tileBig: 'セルが多すぎます。コピー数を減らしてください。',
   hintsNone: [
@@ -2814,6 +2824,7 @@ STR.ja = {
     ['R', '削除'],
     ['M', '石の数'],
     ['Shift+B', 'ブループリントへ'],
+    ['Shift+T', '選択範囲をグリッド状に複製'],
     ['E', '選択解除']
   ],
   hintsPaste: [
@@ -3116,6 +3127,7 @@ STR.ja = {
   pvDesc: '説明の例',
   pvTag: 'フォルダ ',
   viewCols: '列数',
+  sqZoomL: 'このサイズより小さいとマスが四角になる',
   stoneAlphaL: '石の不透明度',
   folderExport: 'フォルダを書き出す',
   folderEmptyExp: 'フォルダは空です',
@@ -3314,7 +3326,7 @@ STR.ru = {
   selDelete: 'Удалить (R)',
   selPlan: 'В схемы (Shift+B)',
   selNum: 'Число камней (M)',
-  tileTip: 'Размножить в квадрат',
+  tileTip: 'Размножить в квадрат (Shift+T)',
   tileAsk: 'Сколько копий по горизонтали и вертикали? Например 3x4. Одно число даёт квадрат.',
   tileBig: 'Слишком много клеток. Выберите меньше копий.',
   hintsNone: [
@@ -3353,6 +3365,7 @@ STR.ru = {
     ['R', 'удалить'],
     ['M', 'число камней'],
     ['Shift+B', 'в схемы'],
+    ['Shift+T', 'размножить выделенное в квадрат'],
     ['E', 'снять']
   ],
   hintsPaste: [
@@ -3657,6 +3670,7 @@ STR.ru = {
   pvDesc: 'Пример описания',
   pvTag: 'Папка ',
   viewCols: 'Столбцов',
+  sqZoomL: 'Клетки становятся квадратами при размере меньше',
   stoneAlphaL: 'Прозрачность камней',
   folderExport: 'Экспорт папки',
   folderEmptyExp: 'В папке пока пусто',
@@ -3832,7 +3846,7 @@ STR.uk = {
   selDelete: 'Видалити (R)',
   selPlan: 'У схеми (Shift+B)',
   selNum: 'Кількість каменів (M)',
-  tileTip: 'Розмножити в сітку',
+  tileTip: 'Розмножити в сітку (Shift+T)',
   tileAsk: 'Скільки копій по горизонталі та вертикалі? Наприклад 3x4. Одне число дає квадрат.',
   tileBig: 'Забагато клітинок. Оберіть менше копій.',
   hintsNone: [
@@ -3871,6 +3885,7 @@ STR.uk = {
     ['R', 'видалити'],
     ['M', 'кількість каменів'],
     ['Shift+B', 'у схеми'],
+    ['Shift+T', 'розмножити виділене в сітку'],
     ['E', 'зняти']
   ],
   hintsPaste: [
@@ -4173,6 +4188,7 @@ STR.uk = {
   pvDesc: 'Приклад опису',
   pvTag: 'Тека ',
   viewCols: 'Стовпців',
+  sqZoomL: 'Клітинки стають квадратами при розмірі менше',
   stoneAlphaL: 'Прозорість каменів',
   folderExport: 'Експорт теки',
   folderEmptyExp: 'У теці поки порожньо',
@@ -4350,7 +4366,7 @@ STR.zh = {
   selDelete: '删除（R）',
   selPlan: '存为蓝图（Shift+B）',
   selNum: '石子数量（M）',
-  tileTip: '复制成方阵',
+  tileTip: '复制成方阵 (Shift+T)',
   tileAsk: '横向和纵向各复制几份？例如 3x4。只填一个数则为正方形。',
   tileBig: '格子太多，请减少份数。',
   hintsNone: [
@@ -4389,6 +4405,7 @@ STR.zh = {
     ['R', '删除'],
     ['M', '石子数量'],
     ['Shift+B', '存为蓝图'],
+    ['Shift+T', '将选区复制成方阵'],
     ['E', '取消选择']
   ],
   hintsPaste: [
@@ -4691,6 +4708,7 @@ STR.zh = {
   pvDesc: '示例描述',
   pvTag: '文件夹 ',
   viewCols: '列数',
+  sqZoomL: '小于此尺寸时单元格变为方块',
   stoneAlphaL: '石子不透明度',
   folderExport: '导出文件夹',
   folderEmptyExp: '文件夹是空的',
