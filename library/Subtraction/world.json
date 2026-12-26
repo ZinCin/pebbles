@@ -1,0 +1,17 @@
+{
+  "type": "plan",
+  "name": {
+    "ru": "Вычитание",
+    "en": "Subtraction"
+  },
+  "desc": {
+    "ru": "Вычитание двух входящих поток камней без циклов",
+    "en": "Subtraction of two incoming streams of stones, without cycles"
+  },
+  "author": "ZinCin",
+  "date": "2026-12-26",
+  "tags": [
+    "demo"
+  ],
+  "code": "UAKLSblQFsdZpCjJqlVxTjkMpNSyqDJVDGJLKrHauvYWDkFyekDVfsvozalYTeJzSYJIQnotMhfwdrnlBzpupqbvftyALNeOJAVPMnfMLPrpDJejYOMRCSfU"
+}
