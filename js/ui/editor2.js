@@ -172,7 +172,7 @@ function strokeApply(x, y) {
     edit(x, y, E.brush.t, brushDir(x, y));
   }
   else if (d.kind === 'disp') {
-    const t = E.world.typeAt(x, y); if (!t || t === 11) return;
+    const t = E.world.typeAt(x, y); if (t === 11) return;
     if (d.on === undefined) d.on = d.delta < 0 ? false : !E.world.dispAt(x, y);
     edit(x, y, t, (E.world.dAt(x, y) & 7) | (d.on ? 8 : 0));
   }

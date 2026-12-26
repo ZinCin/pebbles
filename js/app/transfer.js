@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = 'Pebble Automaton 1.1.1', APP_BUILD = '2026-12-26';
+const APP_VERSION = 'Pebble Automaton 1.1.2', APP_BUILD = '2026-12-26';
 
 const ERRLOG = [];
 function noteError(msg, where) { ERRLOG.push({ t: new Date().toISOString(), msg: String(msg).slice(0, 400), where: where || '' }); if (ERRLOG.length > 5) ERRLOG.shift(); }

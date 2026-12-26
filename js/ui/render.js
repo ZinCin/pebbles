@@ -213,7 +213,7 @@ function drawSymbol(ctx, code, sx, sy, z) {
 function drawCellFull(ctx, t, d, s, sx, sy, z, dpr) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (t === 11) { drawSymbol(ctx, s, sx, sy, z); return; }
-  const fl = t && (d & 8);
+  const fl = d & 8;
   if (fl) drawDisplayBody(ctx, s, sx, sy, z, dpr);
   if (t) drawIcon(ctx, t, d, sx, sy, z, dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -376,7 +376,7 @@ function visibleChunks(w, cx0, cx1, cy0, cy1) {
 
 function chunkTint(c) {
   const cnt = new Uint16Array(256), type = c.type, st = c.st; let n = 0, ds = 0, dn = 0;
-  for (let i = 0; i < 1024; i++) { const t = type[i]; if (t === 11) continue; if (t) { n++; if (c.disp[i] && st[i] > 0) { dn++; ds += st[i]; } else cnt[t]++; } else if (st[i]) { cnt[255]++; n++; } }
+  for (let i = 0; i < 1024; i++) { const t = type[i]; if (t === 11) continue; if (t || c.disp[i]) { n++; if (c.disp[i] && st[i] > 0) { dn++; ds += st[i]; } else cnt[t || 255]++; } else if (st[i]) { cnt[255]++; n++; } }
   if (!n) return 0;
   let best = 255; for (let t = 1; t <= 12; t++) if (cnt[t] > cnt[best] || best === 255 && cnt[t] && cnt[t] >= cnt[255]) best = t;
   const nd = n - dn, aN = nd > 0 ? Math.max(6, Math.round(255 * nd / 1024)) : 0, aD = dn > 0 ? Math.round(90 + 165 * Math.min(1, dn / 256)) : 0;
@@ -391,7 +391,7 @@ function chunkBitmap(c) {
   const buf = CB.buf, P = Look.packed, type = c.type, st = c.st, stone = (Look.packedStone | 0xff000000) >>> 0, dispOff = ((P[7] & 0xffffff) | 0x1a000000) >>> 0;
   for (let i = 0; i < 1024; i++) {
     const t = type[i], s = st[i];
-    buf[i] = t === 11 ? 0 : t && c.disp[i] ? (s > 0 ? dispInfo(s).pk : dispOff) : s > 0 ? stone : t ? P[t] : 0;
+    buf[i] = t === 11 ? 0 : c.disp[i] ? (s > 0 ? dispInfo(s).pk : dispOff) : s > 0 ? stone : t ? P[t] : 0;
   }
   if (!c.bc) { c.bc = document.createElement('canvas'); c.bc.width = c.bc.height = 32; c.bg = c.bc.getContext('2d'); }
   c.bg.putImageData(CB.img, 0, 0); c.bv = c.ver; c.br = Look.rev;
@@ -475,8 +475,7 @@ function rasterWorld(ctx, list, ox, oy, W, H, z, dpr0) {
     for (let ly = 0; ly < 32; ly++) {
       const py = rp[ly]; if (py + q <= 0 || py >= bh) continue;
       for (let lx = 0, i = ly << 5; lx < 32; lx++, i++) {
-        const t = type[i], s = st[i]; if ((!t && !s) || t === 11) continue;
-        const fl = t && dpf[i];
+        const t = type[i], s = st[i], fl = dpf[i]; if ((!t && !s && !fl) || t === 11) continue;
         const px = cp[lx]; if (px + q <= 0 || px >= bw) continue;
         const fillBox = col => {
           if (q === 1) buf[py * bw + px] = col;
@@ -489,7 +488,7 @@ function rasterWorld(ctx, list, ox, oy, W, H, z, dpr0) {
           if (q === 1) { if (k < 1) { const i0 = py * bw + px, na = Math.min(255, (buf[i0] >>> 24) + Math.max(1, Math.round((col >>> 24) * k * k))); buf[i0] = ((col & 0xffffff) | (na << 24)) >>> 0; } else buf[py * bw + px] = col; }
           else { const xa = Math.max(0, px), xb = Math.min(bw, px + q); for (let yy = Math.max(0, py); yy < Math.min(bh, py + q); yy++) buf.fill(col, yy * bw + xa, yy * bw + xb); }
         }
-        if (dsz && s > 0 && t) {
+        if (dsz && s > 0 && (t || fl)) {
           const xa = Math.max(0, px + q - dsz - 1), xb = Math.min(bw, px + q - 1);
           if (xb > xa) for (let yy = Math.max(0, py + 1); yy < Math.min(bh, py + 1 + dsz); yy++) buf.fill(st1, yy * bw + xa, yy * bw + xb);
         }
@@ -537,18 +536,18 @@ function renderWorld(ctx, w, view, W, H, dpr, showGrid, style, noAxis, clear) {
     for (let ly = ly0; ly <= ly1; ly++) for (let lx = lx0; lx <= lx1; lx++) {
       const i = (ly << 5) | lx, t = type[i];
       let s = st[i];
-      if (!t && !s) continue;
+      if (!t && !s && !dpf[i]) continue;
       if (s === Infinity) s = t === 11 ? 0 : c.bg.get(i);
       const sx = ox + (cx * 32 + lx) * z, sy = oy + (cy * 32 + ly) * z;
       if (small) {
         if (t === 11) continue;
-        ctx.fillStyle = t && dpf[i] && s > 0 ? dispCol(s) : t ? C.t[t] : C.stone;
-        ctx.globalAlpha = t ? 1 : 0.5;
+        ctx.fillStyle = dpf[i] ? (s > 0 ? dispCol(s) : C.t[7]) : t ? C.t[t] : C.stone;
+        ctx.globalAlpha = t || dpf[i] ? 1 : 0.5;
         const q = Math.ceil(z); ctx.fillRect(Math.round(sx), Math.round(sy), q, q);
         continue;
       }
       if (t === 11) { syms.push(s, sx, sy); continue; }
-      const fl = t && dpf[i];
+      const fl = dpf[i];
       if (fl) drawDisplayBody(ctx, s, sx, sy, z, dpr);
       if (t) {
         if (useSprites) rasterBlit(RS, spriteData(t, dir[i], z, dpr), Sprites.S, Math.round(sx * dpr), Math.round(sy * dpr));

@@ -10,7 +10,7 @@ function snowMode() {
 function snowSync() {
   if (!$('editor').hidden) $('snowBar').hidden = true;
   const m = snowMode();
-  snowPxSync(m === 'pixel'); snowSmSync(m === 'smooth');
+  if (m === 'pixel') { snowSmSync(false); snowPxSync(true); } else { snowPxSync(false); snowSmSync(m === 'smooth'); }
   $('snow').style.imageRendering = m === 'pixel' ? 'pixelated' : 'auto';
 }
 function snowPlate(text, ask) {
@@ -18,7 +18,7 @@ function snowPlate(text, ask) {
   const b = document.createElement(ask ? 'button' : 'div'); b.className = ask ? 'btn' : 'note'; b.textContent = text;
   if (ask) b.onclick = () => { Cfg.snow = 'off'; Cfg.save(); syncSettings(); snowSync(); snowPlate(S().snowOff, false); };
   bar.appendChild(b); bar.hidden = false;
-  clearTimeout(snowPlate.t); snowPlate.t = setTimeout(() => { bar.hidden = true; }, ask ? 9000 : 6000);
+  clearTimeout(snowPlate.t); snowPlate.t = setTimeout(() => { bar.hidden = true; }, ask ? 25000 : 8000);
 }
 function snowInit() {
   const cv = SNOW.cv = $('snow'); SNOW.cx = cv.getContext('2d'); snowColor(); SM.cv = cv; SM.cx = SNOW.cx;
@@ -38,5 +38,5 @@ function snowInit() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { SNOW.dirty = true; });
   snowSync();
   const season = snowSeason();
-  if (season && Cfg.snow !== 'off' && snowMode() !== 'off' && Cfg.snowSeason !== season) { Cfg.snowSeason = season; Cfg.save(); setTimeout(() => snowPlate(S().snowAsk, true), 1500); }
+  if (season && Cfg.snow !== 'off' && snowMode() !== 'off' ) { setTimeout(() => snowPlate(S().snowAsk, true), 1500); }
 }

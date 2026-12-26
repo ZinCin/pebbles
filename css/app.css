@@ -97,6 +97,8 @@ kbd + kbd.ar, kbd.ar + kbd.ar { margin-left: 2px; }
 .ic { display: inline-flex; width: 18px; height: 18px; flex: none; }
 .ic svg, .icsvg { width: 100%; height: 100%; }
 .btn { border: 0; background: var(--fill); border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; line-height: 1.2; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color var(--a-ui) var(--out), color var(--a-ui) var(--out); }
+a.btn { color: inherit; text-decoration: none; }
+#libSuggest { margin-top: 14px; }
 .btn:hover:not(:disabled) { background: var(--fill2); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn.hot { background: var(--accent); color: var(--accent-ink); }
@@ -343,6 +345,7 @@ button:not(:disabled):active { transform: scale(var(--ps, 1)); }
 #snowBar { transition: opacity var(--a-toast) var(--out), transform var(--a-toast) cubic-bezier(0.3, 1.5, 0.5, 1), visibility 0s linear 0s; }
 #snowBar[hidden] { display: block !important; visibility: hidden; opacity: 0; transform: translateX(-50%) translateY(22px) scale(0.92); transition: opacity var(--a-toast) var(--out), transform var(--a-toast) var(--out), visibility 0s linear var(--a-toast); }
 #snowBar .btn, #snowBar .note { display: block; }
+#snowBar .btn, #snowBar .btn:hover:not(:disabled) { background: transparent; }
 #snowBar .swap { animation: fadeIn var(--a-toast) var(--out); }
 .dlg:not([hidden]) .card > :nth-child(1), :is(.scr-fwd, .scr-back) .menu > :nth-child(1), :is(.scr-fwd, .scr-back) > :nth-child(1), .tabpane:not([hidden]) > :nth-child(1) { --n: 1; }
 .dlg:not([hidden]) .card > :nth-child(2), :is(.scr-fwd, .scr-back) .menu > :nth-child(2), :is(.scr-fwd, .scr-back) > :nth-child(2), .tabpane:not([hidden]) > :nth-child(2) { --n: 2; }

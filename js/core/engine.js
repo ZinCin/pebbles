@@ -34,8 +34,8 @@ class Chunk {
     this.ver = 0; this.mv = -1; this.mc = 0; this.dg = 0; this.sh = null;
   }
   isEmpty() {
-    const t = this.type, s = this.st;
-    for (let i = 0; i < N; i++) if (t[i] !== 0 || s[i] !== 0) return false;
+    const t = this.type, s = this.st, d = this.disp;
+    for (let i = 0; i < N; i++) if (t[i] !== 0 || s[i] !== 0 || d[i]) return false;
     return true;
   }
 }
@@ -107,14 +107,14 @@ class World {
     if (isSrcT(old) || isSrcT(t)) this.srcDirty = true;
     c.type[i] = t; c.ver = ++this.vc; this.mods++;
     c.dir[i] = DIRECTIONAL[t] ? (d & (VARIANT[t] ? 7 : 3)) : 0;
-    c.disp[i] = t ? (d >> 3) & 1 : 0;
+    c.disp[i] = (d >> 3) & 1;
     this.touch(c, i);
   }
   dAt(x, y) { const c = this.getChunk(x >> 5, y >> 5, false); if (!c) return 0; const i = ((y & 31) << 5) | (x & 31); return c.dir[i] | (c.disp[i] << 3); }
   dispAt(x, y) { const c = this.getChunk(x >> 5, y >> 5, false); return c ? c.disp[((y & 31) << 5) | (x & 31)] : 0; }
   setDisp(x, y, on) {
-    const c = this.getChunk(x >> 5, y >> 5, false); if (!c) return;
-    const i = ((y & 31) << 5) | (x & 31); if (!c.type[i]) return;
+    const c = this.getChunk(x >> 5, y >> 5, !!on); if (!c) return;
+    const i = ((y & 31) << 5) | (x & 31); if (c.type[i] === 11) return;
     c.disp[i] = on ? 1 : 0; c.ver = ++this.vc; this.mods++;
   }
   setStones(x, y, s) {
@@ -397,7 +397,7 @@ class World {
       for (let i = 0; i < N; i++) {
         let t = c.type[i], q = c.dir[i];
         if (t === 7) { c.type[i] = t = 1; q = (q & 3) | 8; }
-        c.disp[i] = t ? (q >> 3) & 1 : 0; c.dir[i] = q & 7;
+        c.disp[i] = (q >> 3) & 1; c.dir[i] = q & 7;
       }
       for (let i = 0; i < N; i++) {
         if (isSrcT(c.type[i])) c.srcN++;

@@ -44,7 +44,7 @@ function edit(x, y, nt, nd, ns) {
   if (nt === 11 && ns === undefined) ns = os;
   let mask = 0;
   if (nt !== undefined) {
-    const dd = (DIRECTIONAL[nt] ? (nd & (VARIANT[nt] ? 7 : 3)) : 0) | (nt ? nd & 8 : 0);
+    const dd = (DIRECTIONAL[nt] ? (nd & (VARIANT[nt] ? 7 : 3)) : 0) | (nd & 8);
     if (nt !== ot || dd !== od) mask |= 1;
   }
   if (ns !== undefined) { ns = normSt(ns); if (ns !== os) mask |= 2; }
