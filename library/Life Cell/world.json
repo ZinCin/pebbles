@@ -1,0 +1,17 @@
+{
+  "type": "plan",
+  "name": {
+    "ru": "Модульная клетка игры Жизнь",
+    "en": "A 60x60 modular grid for the Game of Life"
+  },
+  "desc": {
+    "ru": "Чтобы использовать: вставьте схему, нажмите на клавишу для дублирования схемы в квадрат (по умолчанию T) и укажите размеры поля. Чтобы изменить состояние клетки, нажмите на кнопку внутри нее",
+    "en": "To use: insert a pattern, press the designated key (default: T) to duplicate the pattern across the grid, and specify the grid dimensions. To toggle the state of an individual cell, click the button inside it"
+  },
+  "author": "ZinCin",
+  "date": "2026-12-26",
+  "tags": [
+    "turing", "game", "simulation"
+  ],
+  "code": "MAOKNAxgHsZUAizdiBfbonWPzhEDrPDWpmtoNRjQCPnNmiLKGcRsVvUzpmdZChMjOowvVDKpxbWczjGCsIQdmNCipCoayCMSHdWHWWvzTqlbyMnQkgrIrjATwaJTnqrCyJHMFngXePRXkDozQmGpSrOlpGDkOgxJbTCVihCPGfbycHXkznCBTEvWuJITBtMzkDyVztkkCLMHbPVjbxKTDFhmouJfrUKWOGbQURVdtfwBOpNtJaZKsahHsFTiThTmjkTIRnngwpOVGNqHxKCuXsVfiGgBhydGqPBTzgIctGoBroVooRIGsrsSdIlCXfJaPVaqBtUGCYaDcCtMzBvtZTyZKgrxJyvVRNItEqMHRQPQOajBAtUKMGYbjGNGiMAYbSdUZyhXqkDkYczcVguprwTatwkkLNqTOZGoOCzogSylnkAVWzPguYhpDBmgTuIOlUqNJgvMzlmsTYrbmcVchsxjcujnnCQQNZpijWfpDjCTYAMkYAzVatCvEzaWFBfozwfuwyCSMQvFRnIgKUMUNIpVptinrfvoDYrdykOojyHxpZvwbjQKErozdUQgawIcvHZzrtDzbxKLRZvxQvzYFJXyYaYCTlVJaHIuobGCaOpcJsOcTxPuLTCEzMAqfDUdvlHatehHetVipvAYNbGgoYvStaJrXUjJiTEVKWqmteesZvTxWisFOVFPPocEtWuytYTNsCQEhzjhPpdZQUFncEHFXLbzQeajgOgJTuhAIfNHsSRjjTKDyRLgicjHvfLlcXJrAhAaujRoazQuqGDGWEmiofEsMhtqzcOiqyzkPkTdZgBQetqlvmuACXtkSbUkQNgpddhgBSOewylnQYSVpfGXXvKGVsONUfHSFXXQW"
+}
