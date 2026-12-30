@@ -9,17 +9,17 @@ const REDUCE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-
 const ANIM_ZERO = ['pan', 'zoom'];
 const Cfg = {
   lang: 'ru', theme: 'auto', pal: 'default', custom: { bg: '#f4f5f6', ink: '#1b2127', accent: '#2563eb' },
-  bgStyle: 'checker', hideTips: false, altMode: false, autoDir: true, corner: 'round', snow: 'smooth', dblSkip: false, snowSeason: 0, minimap: false, hilite: false, ruler: false, bgChunks: false,
-  scale: 1, mobile: 'auto', numFrom: 6, autoSave: 'auto', fps: 0, stoneSize: 1, stoneAlpha: 1,
+  bgStyle: 'checker', hideTips: false, altMode: false, autoDir: true, corner: 'round', snow: 'smooth', dblSkip: false, bgRun: false, snowSeason: 0, minimap: false, hilite: false, ruler: false, bgChunks: false,
+  scale: 1, mobile: 'auto', numFrom: 6, autoSave: 'auto', fps: 0, stoneSize: 1, stoneAlpha: 1, sqZoom: 1.5,
   tbPos: 'l', hudPos: 'br', hintsPos: 'off', info: { xy: true, tick: true, tps: true, fps: true, zoom: true, cells: false },
   cols: 3, view: 'cards', listInfo: { preview: true, cells: true, date: true, desc: true, tags: true },
-  radial: null, keys: {}, kprof: null, anim: REDUCE ? { dlg: 0, ui: 0, sw: 0, toast: 0, wheel: 0, seg: 0, pan: 0, zoom: 0, tool: 0, press: 0, pick: 0, card: 0, menu: 0, panel: 0, page: 0, stag: 0 } : { dlg: 100, ui: 100, sw: 100, toast: 100, wheel: 100, seg: 100, pan: 0, zoom: 0, tool: 100, press: 100, pick: 100, card: 100, menu: 100, panel: 100, page: 100, stag: 100 },
+  radial: null, keys: {}, kprof: null, anim: REDUCE ? { dlg: 0, ui: 0, sw: 0, toast: 0, wheel: 0, seg: 0, pan: 0, zoom: 0, tool: 0, press: 0, pick: 0, card: 0, menu: 0, panel: 0, page: 0, stag: 0 } : { dlg: 100, ui: 100, sw: 100, toast: 100, wheel: 100, seg: 100, pan: 100, zoom: 100, tool: 100, press: 100, pick: 100, card: 100, menu: 100, panel: 100, page: 100, stag: 100 },
   CHECK: {
     theme: oneOf('auto', 'light', 'dark'), pal: v => PAL_ORDER.includes(v), bgStyle: oneOf('grid', 'checker', 'dots', 'cross', 'none'),
-    hideTips: v => typeof v === 'boolean', altMode: v => typeof v === 'boolean', autoDir: v => typeof v === 'boolean', corner: oneOf('round', 'squircle'), snow: oneOf('off', 'smooth', 'pixel'), dblSkip: v => typeof v === 'boolean', snowSeason: v => Number.isInteger(v) && v >= 0 && v < 3000,
+    hideTips: v => typeof v === 'boolean', altMode: v => typeof v === 'boolean', autoDir: v => typeof v === 'boolean', corner: oneOf('round', 'squircle'), snow: oneOf('off', 'smooth', 'pixel'), dblSkip: v => typeof v === 'boolean', bgRun: v => typeof v === 'boolean', snowSeason: v => Number.isInteger(v) && v >= 0 && v < 3000,
     minimap: v => typeof v === 'boolean', hilite: v => typeof v === 'boolean', ruler: v => typeof v === 'boolean', bgChunks: v => typeof v === 'boolean',
     scale: between(0.8, 1.5), mobile: oneOf('auto', 'on', 'off'), numFrom: v => Number.isInteger(v) && v >= 1 && v <= 10, autoSave: oneOf('auto', 'off', '3', '10', '30', '60', '300'), fps: v => FPS_STEPS.includes(v),
-    stoneSize: oneOf(0.78, 1, 1.3), stoneAlpha: between(0, 1), tbPos: oneOf('l', 'r', 't', 'b', 'bl', 'br', 'tl', 'tr'), hudPos: oneOf('tl', 'tr', 'bl', 'br', 'off'),
+    stoneSize: oneOf(0.78, 1, 1.3), stoneAlpha: between(0, 1), sqZoom: between(0.5, 6), tbPos: oneOf('l', 'r', 't', 'b', 'bl', 'br', 'tl', 'tr'), hudPos: oneOf('tl', 'tr', 'bl', 'br', 'off'),
     hintsPos: oneOf('tl', 'tr', 'bl', 'br', 'off'), cols: between(2, 5), view: oneOf('cards', 'list', 'tiles'),
   },
   load() {
@@ -31,6 +31,7 @@ const Cfg = {
     if (o.custom && isHex(o.custom.bg) && isHex(o.custom.ink) && isHex(o.custom.accent)) this.custom = o.custom;
     if (o.listInfo) for (const k in this.listInfo) if (typeof o.listInfo[k] === 'boolean') this.listInfo[k] = o.listInfo[k];
     if (o.info) for (const k of INFO_KEYS) if (typeof o.info[k] === 'boolean') this.info[k] = o.info[k];
+    if (o.anim && o.animV !== 2) { delete o.anim.pan; delete o.anim.zoom; }
     if (o.anim) for (const k in this.anim) if (between(0, 300)(o.anim[k])) this.anim[k] = o.anim[k];
     if (o.keys && typeof o.keys === 'object') for (const k in o.keys) if (typeof o.keys[k] === 'string') this.keys[k] = o.keys[k];
     this.radial = radClean(o.radial);
@@ -38,7 +39,7 @@ const Cfg = {
   },
   save() {
     if (typeof kpCommit === 'function') kpCommit();
-    const o = { lang: this.lang, custom: this.custom, info: this.info, listInfo: this.listInfo, anim: this.anim, radial: this.radial, keys: this.keys, kprof: this.kprof };
+    const o = { animV: 2, lang: this.lang, custom: this.custom, info: this.info, listInfo: this.listInfo, anim: this.anim, radial: this.radial, keys: this.keys, kprof: this.kprof };
     for (const k in this.CHECK) o[k] = this[k];
     try { localStorage.setItem('pebble-cfg', JSON.stringify(o)); } catch (e) {}
   },

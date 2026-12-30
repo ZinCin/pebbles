@@ -887,7 +887,14 @@ function initEditor() {
   });
   document.addEventListener('contextmenu', e => { if (!$('editor').hidden && !(e.target.closest && e.target.closest('textarea, input'))) e.preventDefault(); });
   for (const id of ['topbar', 'lesson']) $(id).addEventListener('click', e => { if (e.target.closest('button') && $('numBox').hidden) cv.focus(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && Cfg.autoSave !== 'off') saveNow(false); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    if (!Cfg.bgRun) {
+      if (E.running || E.batch > 0) { E.batch = 0; E.running = false; syncPlay(); }
+      if (E.wk) stopWorker();
+    }
+    if (Cfg.autoSave !== 'off') saveNow(false);
+  });
   window.addEventListener('pagehide', () => { if (Cfg.autoSave !== 'off') saveNow(false); });
   bindTips(); buildPalette(); hydrateIcons(document); applyView();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { refreshPalette(); need(); });

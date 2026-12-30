@@ -190,6 +190,10 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
 .note, .warn { font-size: 14px; overflow-wrap: break-word; hyphens: auto; white-space: pre-wrap; }
 .note { color: var(--muted); }
 .warn { color: var(--danger); }
+.warny { color: #c99a10; font-size: 12.5px; margin-top: -13px; line-height: 1.2; max-height: 0; opacity: 0; overflow: hidden; transition: max-height calc(var(--a-panel) * 1.5) var(--out), opacity calc(var(--a-panel) * 1.5) ease-in-out, transform calc(var(--a-panel) * 1.5) var(--out); transform: translateY(-4px); }
+.warny.show { max-height: 4em; opacity: 1; transform: none; }
+.tabpane:not([hidden]) > .warny { animation: none; }
+:root[data-theme="dark"] .warny { color: #e6b422; }
 .memwarn { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 30; max-width: min(520px, calc(100% - 24px)); padding: 6px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--danger); color: var(--danger); font-size: 13px; text-align: center; }
 .pz { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 

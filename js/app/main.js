@@ -354,6 +354,7 @@ function syncSettings() {
   for (const [id, v] of [['thAuto', 'auto'], ['thLight', 'light'], ['thDark', 'dark']]) $(id).classList.toggle('on', Cfg.theme === v);
   for (const [id, v] of [['mbAuto', 'auto'], ['mbOn', 'on'], ['mbOff', 'off']]) $(id).classList.toggle('on', Cfg.mobile === v);
   document.querySelectorAll('#stSeg [data-st]').forEach(b => b.classList.toggle('on', Cfg.stoneSize === +b.dataset.st));
+  $('sqZoom').value = Cfg.sqZoom; $('sqZoomV').textContent = Cfg.sqZoom + ' px';
   $('stAlpha').value = Math.round(Cfg.stoneAlpha * 100); $('stAlphaV').textContent = Math.round(Cfg.stoneAlpha * 100) + '%';
   for (const b of $('palRow').children) b.classList.toggle('on', b.dataset.pal === Cfg.pal);
   buildPalRow2();
@@ -362,7 +363,7 @@ function syncSettings() {
   $('customRow').hidden = Cfg.pal !== 'custom';
   for (const [id, key] of [['cBg', 'bg'], ['cInk', 'ink'], ['cAcc', 'accent']]) { if (document.activeElement !== $(id)) $(id).value = Cfg.custom[key]; $(id + 'S').style.background = Cfg.custom[key]; }
   $('optHilite').checked = Cfg.hilite; $('scaleVal').textContent = Math.round(Cfg.scale * 100) + '%';
-  $('optAlt').checked = Cfg.altMode; $('optSq').checked = Cfg.corner === 'squircle'; document.querySelectorAll('#snowSeg [data-sn]').forEach(b => b.classList.toggle('on', Cfg.snow === b.dataset.sn)); $('optDblSkip').checked = Cfg.dblSkip; $('optSnowRow').hidden = !snowSeason(); $('optSqRow').hidden = !(window.CSS && CSS.supports('corner-shape', 'squircle')); $('optAutoDir').checked = Cfg.autoDir;
+  $('optAlt').checked = Cfg.altMode; $('optSq').checked = Cfg.corner === 'squircle'; document.querySelectorAll('#snowSeg [data-sn]').forEach(b => b.classList.toggle('on', Cfg.snow === b.dataset.sn)); $('optDblSkip').checked = Cfg.dblSkip; $('optBgRun').checked = Cfg.bgRun; $('bgRunWarn').classList.toggle('show', Cfg.bgRun); $('optSnowRow').hidden = !snowSeason(); $('optSqRow').hidden = !(window.CSS && CSS.supports('corner-shape', 'squircle')); $('optAutoDir').checked = Cfg.autoDir;
   $('optChunks').checked = Cfg.bgChunks; drawBgPrev(); $('optMini').checked = Cfg.minimap; $('optRuler').checked = Cfg.ruler;
 }
 function openSettings() { radOnSettingsOpen(); syncSettings(); openDlg('settingsDlg'); }
@@ -917,7 +918,8 @@ async function boot() {
   radBindSettings(); radInit(); segInit(); keysBind(); sliderSpring();
   document.querySelectorAll('#stSeg [data-st]').forEach(b => { b.onclick = () => { Cfg.stoneSize = +b.dataset.st; Cfg.save(); syncSettings(); need(); }; });
   $('btnReport').onclick = copyReport;
-  $('aboutVer').textContent = APP_VERSION;
+  $('aboutVer').textContent = APP_VERSION; loadVersion();
+  $('sqZoom').oninput = e => { Cfg.sqZoom = +e.target.value; Cfg.save(); syncSettings(); need(); };
   $('stAlpha').oninput = e => { Cfg.stoneAlpha = +e.target.value / 100; Cfg.save(); syncSettings(); need(); };
   $('asRng').oninput = e => { Cfg.autoSave = AS_STEPS[+e.target.value]; Cfg.save(); syncSettings(); };
   $('nfRng').oninput = e => { Cfg.numFrom = +e.target.value; Cfg.save(); syncSettings(); need(); };
@@ -925,10 +927,10 @@ async function boot() {
   $('optTips').onchange = e => { Cfg.hideTips = e.target.checked; Cfg.save(); hideTip(); };
   document.querySelectorAll('[data-an]').forEach(r => { r.oninput = () => { Cfg.anim[r.dataset.an] = +r.value; Cfg.save(); applyAnim(); syncSettings(); }; });
   const RESET_KEYS = {
-    gen: ['theme', 'pal', 'custom', 'scale', 'autoSave', 'fps', 'stoneSize', 'stoneAlpha', 'mobile'],
+    gen: ['theme', 'pal', 'custom', 'scale', 'autoSave', 'fps', 'stoneSize', 'stoneAlpha', 'sqZoom', 'mobile'],
     lists: ['cols', 'view', 'listInfo'],
     field: ['bgStyle', 'bgChunks', 'tbPos', 'hudPos', 'hintsPos', 'info', 'minimap', 'ruler', 'hilite', 'numFrom'],
-    ctl: ['altMode', 'autoDir', 'dblSkip', 'corner', 'snow', 'keys', 'hideTips'],
+    ctl: ['altMode', 'autoDir', 'dblSkip', 'bgRun', 'corner', 'snow', 'keys', 'hideTips'],
   };
   document.querySelectorAll('[data-reset]').forEach(b => {
     b.onclick = () => {
@@ -946,6 +948,7 @@ async function boot() {
   document.querySelectorAll('.fold').forEach(b => { b.onclick = () => $(b.dataset.fold).classList.toggle('folded'); });
   document.querySelectorAll('#snowSeg [data-sn]').forEach(b => { b.onclick = () => { Cfg.snow = b.dataset.sn; Cfg.save(); syncSettings(); if (typeof snowSync === 'function') snowSync(); }; });
   $('optDblSkip').onchange = () => { Cfg.dblSkip = $('optDblSkip').checked; Cfg.save(); };
+  $('optBgRun').onchange = () => { Cfg.bgRun = $('optBgRun').checked; Cfg.save(); syncSettings(); };
   $('optSq').onchange = () => { Cfg.corner = $('optSq').checked ? 'squircle' : 'round'; Cfg.save(); applyAnim(); };
   $('optAutoDir').onchange = () => { Cfg.autoDir = $('optAutoDir').checked; Cfg.save(); };
   $('optAlt').onchange = () => { Cfg.altMode = $('optAlt').checked; Cfg.save(); };

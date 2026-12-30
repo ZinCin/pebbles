@@ -1,6 +1,15 @@
 'use strict';
 
-const APP_VERSION = 'Pebble Automaton 1.1.2', APP_BUILD = '2026-12-26';
+let APP_VERSION = 'Pebble Automaton 1.1.4';
+const APP_BUILD = '2026-12-31';
+function loadVersion() {
+  fetch('version.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    t = t.trim().slice(0, 60);
+    if (!t) return;
+    APP_VERSION = t;
+    const el = document.getElementById('aboutVer'); if (el) el.textContent = t;
+  }).catch(() => {});
+}
 
 const ERRLOG = [];
 function noteError(msg, where) { ERRLOG.push({ t: new Date().toISOString(), msg: String(msg).slice(0, 400), where: where || '' }); if (ERRLOG.length > 5) ERRLOG.shift(); }

@@ -15,24 +15,23 @@ function smfSprites(dark) {
   };
   const rnd = (() => { let q = 7; return () => (q = (q * 16807) % 2147483647) / 2147483647; })();
   const clump = (n, spread, rr, al) => make(24, (x, r) => {
+    x.fillStyle = 'rgba(' + col + ',' + al + ')';
     for (let k = 0; k < n; k++) {
-      const a = rnd() * 6.2832, d = rnd() * spread * r, cr = r * rr * (0.55 + rnd() * 0.45), cx = Math.cos(a) * d, cy = Math.sin(a) * d * (0.7 + rnd() * 0.3);
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, cr);
-      g.addColorStop(0, 'rgba(' + col + ',' + al + ')'); g.addColorStop(0.65, 'rgba(' + col + ',' + al * 0.8 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
-      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, cr, 0, 6.2832); x.fill();
+      const a = rnd() * 6.2832, d = rnd() * spread * r, cr = r * rr * (0.6 + rnd() * 0.4);
+      x.beginPath(); x.arc(Math.cos(a) * d, Math.sin(a) * d * (0.7 + rnd() * 0.3), cr, 0, 6.2832); x.fill();
     }
   });
-  const dot = clump(3, 0.3, 0.55, 1);
-  const soft = make(24, (x, r) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(' + col + ',0.7)'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 6.2832); x.fill(); });
-  const star = clump(5, 0.45, 0.5, 0.95);
-  const hex = clump(4, 0.38, 0.55, 0.95);
-  const needle = clump(6, 0.55, 0.42, 0.9);
+  const dot = clump(3, 0.3, 0.5, 1);
+  const soft = clump(2, 0.25, 0.6, 0.92);
+  const star = clump(5, 0.45, 0.45, 1);
+  const hex = clump(4, 0.38, 0.5, 1);
+  const needle = clump(6, 0.55, 0.4, 0.95);
   return [dot, soft, star, hex, needle];
 }
 function smfMake(x, y, amb) {
   const r = Math.random(), type = r < 0.42 ? 0 : r < 0.6 ? 1 : r < 0.8 ? 2 : r < 0.93 ? 3 : 4;
   const size = type === 0 ? 2.4 + Math.random() * 2.8 : type === 1 ? 7 + Math.random() * 6 : type === 2 ? 8 + Math.random() * 7 : type === 3 ? 6 + Math.random() * 5 : 6 + Math.random() * 4;
-  return { x, y, px: y, vx: 0, vy: 20, size, type, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.6, ph: Math.random() * 6.28, fr: 0.5 + Math.random() * 1.1, am: 6 + Math.random() * 16, ty: 18 + size * 2.6 + Math.random() * 14, al: type === 1 ? 0.55 + Math.random() * 0.3 : 0.7 + Math.random() * 0.3, amb };
+  return { x, y, px: y, vx: 0, vy: 20, size, type, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.6, ph: Math.random() * 6.28, fr: 0.5 + Math.random() * 1.1, am: 6 + Math.random() * 16, ty: 18 + size * 2.6 + Math.random() * 14, al: 0.8 + Math.random() * 0.2, amb };
 }
 function smfTarget() { return Math.max(40, Math.min(220, SM.w * SM.h / 8500)); }
 function smfPrefill() {
